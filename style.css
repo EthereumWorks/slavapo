@@ -68,6 +68,12 @@ h1 { font-family:Bangers,Impact,sans-serif; font-size:clamp(4rem,10vw,9rem); lin
 .skills li { background:#ffffff08; border:2px solid #ffffff14; border-left:4px solid var(--gold); border-radius:12px; padding:.7rem 1rem; }
 .skills b { display:block; margin-bottom:.2rem; }
 .skills li > span { color:#cfd8ec; font-size:.93rem; }
+.skills .withpic { overflow:hidden; }
+.skills .pic { float:right; width:96px; margin:0 0 .4rem .9rem; text-decoration:none; background:var(--paper); padding:4px 4px 2px;
+               border:2px solid var(--ink); border-radius:6px; box-shadow:3px 3px 0 var(--ink); transform:rotate(2deg); transition:.15s; }
+.skills .pic:hover { transform:rotate(0) scale(1.06); }
+.skills .pic img { display:block; width:100%; aspect-ratio:1; object-fit:cover; border-radius:3px; }
+.skills .pic small { display:block; text-align:center; color:var(--ink); font-size:.68rem; font-weight:700; line-height:1.5; }
 .cvmeta { margin-top:1.4rem; color:#cfd8ec; font-size:.92rem; line-height:1.6; }
 
 /* карточка раздела */
