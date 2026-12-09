@@ -1,4 +1,4 @@
-// Страница-резюме Slava Po: рисованный персонаж в каждом разделе, реплики, реакции на клик; версия (igaming/gamedev) задана сборкой, язык EN/RU — кнопкой.
+// Страница-резюме Slava Po: рисованный персонаж в каждом разделе, реплики, реакции на клик; версия (igaming/gamedev/indiestone) задана сборкой, язык EN/RU — кнопкой.
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const pick = (arr, not) => { const a = arr.length > 1 ? arr.filter(x => x !== not) : arr; return a[Math.floor(Math.random() * a.length)]; };
 
@@ -7,7 +7,8 @@ const pick = (arr, not) => { const a = arr.length > 1 ? arr.filter(x => x !== no
 const SCRIPT = {
   hero: {
     lines: { igaming: [["Hi! I'm Slava Po.", "Привет! Я Слава По."], ["Poker pro since 2009, Ethereum dev since 2017.", "В покере с 2009-го, в Ethereum с 2017-го."], ["Scroll down — I'll show you around.", "Листай вниз — я всё покажу."]],
-             gamedev: [["Hi! I'm Slava Po.", "Привет! Я Слава По."], ["I built Railroader — the train mod with 55,000 subscribers.", "Я сделал Railroader — мод с поездами на 55 000 подписчиков."], ["Scroll down — all aboard!", "Листай вниз — все на борт!"]] },
+             gamedev: [["Hi! I'm Slava Po.", "Привет! Я Слава По."], ["Game designer. I build with AI.", "Геймдизайнер. Строю игры с ИИ."], ["My Railroader mod has 55,000 subscribers. All aboard!", "У моего мода Railroader 55 000 подписчиков. Все на борт!"]],
+             indiestone: [["Hi, Indie Stone! I'm Slava Po.", "Привет, Indie Stone! Я Слава По."], ["I made Railroader — trains for Project Zomboid.", "Я сделал Railroader — поезда для Project Zomboid."], ["Now I'd love to work on the game itself.", "Теперь хочу работать над самой игрой."]] },
     end: 'wink',
     react: [{ face: 'laugh', move: 'wave' }, { face: 'wink', move: 'wave', say: ["Yep, that's me. Drawn, but accurate.", "Да, это я. Нарисованный, но похож."] },
             { face: 'talk', say: ["Psst — there's a Russian version up top.", "Пс-с — наверху есть английская версия."] }, { face: 'laugh', say: ["Careful, I'm ticklish.", "Осторожно, я боюсь щекотки."] },
@@ -15,7 +16,7 @@ const SCRIPT = {
   },
   poker: {
     lines: { igaming: [["Macau, 2011. First place.", "Макао, 2011-й. Первое место."], ["Fifteen years at the tables taught me how players think.", "Пятнадцать лет за столами научили меня, как думают игроки."]],
-             gamedev: [["Yes, a game designer who has played 15 years of poker.", "Да, геймдизайнер, который 15 лет играет в покер."], ["I know exactly why players come back.", "Я точно знаю, почему игроки возвращаются."]] },
+             gamedev: [["On the side: fifteen years of poker.", "А ещё — пятнадцать лет покера."], ["Great training in why players come back.", "Отличная школа того, почему игроки возвращаются."]] },
     end: 'smirk',
     react: [{ face: 'smirk', say: ["I'd still call.", "Я бы всё равно заколлировал."] }, { face: 'smirk', move: 'once', say: ["Shuffling chips is a lifestyle.", "Перебирать фишки — образ жизни."] },
             { face: 'talk', say: ["Variance is temporary. Edge is forever.", "Дисперсия временна. Преимущество — навсегда."] }, { face: 'blink', move: 'once' },
@@ -88,13 +89,15 @@ const SCRIPT = {
   },
   claude: {
     lines: { igaming: [["I ship with Claude.", "Я делаю продукты с Claude."], ["Code, tools — and this very page.", "Код, инструменты — и эту самую страницу."]],
-             gamedev: [["Claude writes the code, I direct.", "Claude пишет код, я руковожу."], ["Even this drawn me came out of that workflow.", "Даже этот нарисованный я — оттуда же."]] },
+             gamedev: [["Claude writes the code, I direct.", "Claude пишет код, я руковожу."], ["Even this drawn me came out of that workflow.", "Даже этот нарисованный я — оттуда же."]],
+             indiestone: [["I build my own tools.", "Я делаю себе инструменты."], ["And I'm always upfront about how.", "И всегда честно говорю, как именно."]] },
     end: 'base',
     react: [{ face: 'laugh', move: 'once', say: ["Prompt engineering? More like pair programming.", "Промпт-инжиниринг? Скорее парное программирование."] }, { face: 'talk', move: 'once', say: ["Ask me how this page was made.", "Спроси, как сделана эта страница."] },
             { face: 'laugh', move: 'once' }, { face: 'blink', move: 'once', say: ["Compiling…", "Компилирую…"] }],
   },
   farewell: {
-    lines: { igaming: [["That's my stop!", "Моя остановка!"], ["Message me — I answer fast.", "Пиши — я отвечаю быстро."]], gamedev: [["End of the line!", "Конечная!"], ["Message me — let's build something.", "Пиши — давай что-нибудь построим."]] },
+    lines: { igaming: [["That's my stop!", "Моя остановка!"], ["Message me — I answer fast.", "Пиши — я отвечаю быстро."]], gamedev: [["End of the line!", "Конечная!"], ["Message me — let's build something.", "Пиши — давай что-нибудь построим."]],
+             indiestone: [["End of the line!", "Конечная!"], ["Message me — let's make Zomboid even better.", "Пиши — давай сделаем Zomboid ещё лучше."]] },
     end: 'laugh',
     react: [{ face: 'laugh', move: 'wave', say: ["Bye! Write to me!", "Пока! Пиши!"] }, { face: 'talk', move: 'wave', say: ["Telegram is fastest.", "Быстрее всего — в Telegram."] },
             { face: 'laugh', move: 'wave' }, { face: 'blink', move: 'wave', say: ["See you on the next train.", "Увидимся в следующем поезде."] }],
@@ -274,7 +277,7 @@ class Character {
   async intro() {
     const tr = track() + lang(); if (this.played === tr) return; this.played = tr;
     await Promise.race([this.ready, sleep(4000)]); this.el.classList.add('ready');   // на экране: ждём слои не дольше 4 с
-    const lines = (this.script.lines[track()] || []).map(tx);
+    const L = this.script.lines, lines = (L[track()] || (track() === 'indiestone' && L.gamedev) || []).map(tx);   // indiestone без своих реплик говорит как gamedev
     const hasMove = !!this.layers.move;
     if (this.coin) this.toss(); else if (hasMove) this.move(this.script.introMove || (this.layers.move.names.length > 2 ? 'wave' : 'once'), 2);
     for (let i = 0; i < lines.length; i++) {
