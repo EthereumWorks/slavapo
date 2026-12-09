@@ -375,5 +375,8 @@ document.title = document.documentElement.dataset['title' + (lang() === 'ru' ? '
   b.onclick = () => {
     const f = Object.assign(document.createElement('iframe'), { src: 'https://pokrix-mobile-u74r.vercel.app/', title: 'Pokrix', allow: 'fullscreen; autoplay' });
     const box = document.getElementById('pokrixPhone'); box.innerHTML = ''; box.appendChild(f); box.classList.add('on');
+    // игра свёрстана под экран телефона 390×844: рисуем её в этом размере и уменьшаем под рамку целиком
+    const fit = () => { f.style.transform = `scale(${box.clientWidth / 390})`; };
+    fit(); new ResizeObserver(fit).observe(box);
   };
 })();
