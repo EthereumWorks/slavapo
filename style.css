@@ -219,3 +219,12 @@ footer { text-align:center; padding:2.5rem; color:var(--muted); font-size:.85rem
 .skills .pts { margin:.4rem 0 0 1.1rem; display:flex; flex-direction:column; gap:.45rem; }
 .skills .pts li { background:none; border:0; border-radius:0; padding:0; color:#cfd8ec; font-size:.93rem; }
 .case .note { margin-top:1rem; }
+
+/* цитаты игроков в кейсе Railroader */
+.case .qtag { margin-top:1.6rem; }
+.quotes { display:grid; grid-template-columns:repeat(3,1fr); gap:1rem; margin-top:.8rem; }
+.quotes figure { background:var(--paper); color:var(--ink); border:3px solid var(--ink); border-radius:16px; padding:1rem 1.1rem; box-shadow:5px 5px 0 var(--ink); display:flex; flex-direction:column; justify-content:space-between; gap:.7rem; }
+.quotes blockquote { font-weight:600; font-size:.98rem; line-height:1.45; }
+.quotes figcaption { font-size:.82rem; color:#3a4560; }
+.quotes figcaption b { color:var(--ink); }
+@media (max-width:820px) { .quotes { grid-template-columns:1fr; } }
