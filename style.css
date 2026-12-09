@@ -207,9 +207,15 @@ footer { text-align:center; padding:2.5rem; color:var(--muted); font-size:.85rem
 .refcard a { color:#0f8a63; font-weight:700; }
 
 /* раздел «Для The Indie Stone» (только indiestone.html) */
-.tis { min-height:auto; display:block; padding:8vh 6vw; }
+.tis, .case { min-height:auto; display:block; padding:8vh 6vw; }
 .tiswrap { max-width:1100px; margin:0 auto; }
 .tiswrap h2 { margin:.3rem 0 1.2rem; }
-.tis .skills { display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
+.tis .skills, .case .skills { display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
 .tis .skills li:last-child:nth-child(odd) { grid-column:1 / -1; }
-@media (max-width:820px) { .tis .skills { grid-template-columns:1fr; } }
+@media (max-width:820px) { .tis .skills, .case .skills { grid-template-columns:1fr; } }
+
+/* кейс Railroader: пункты внутри карточек */
+.caselead { color:#e9eefb; font-size:1.05rem; margin:-.4rem 0 1.2rem; max-width:860px; }
+.skills .pts { margin:.4rem 0 0 1.1rem; display:flex; flex-direction:column; gap:.45rem; }
+.skills .pts li { background:none; border:0; border-radius:0; padding:0; color:#cfd8ec; font-size:.93rem; }
+.case .note { margin-top:1rem; }
