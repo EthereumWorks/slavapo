@@ -192,7 +192,7 @@ footer { text-align:center; padding:2.5rem; color:var(--muted); font-size:.85rem
 
 /* Pokrix: телефон с игрой по кнопке */
 .play { display:flex; flex-direction:column; align-items:flex-start; gap:.4rem; margin-top:.6rem; }
-.phone { position:relative; width:min(320px,100%); aspect-ratio:390/844; border:6px solid var(--ink); border-radius:28px; box-shadow:6px 6px 0 var(--ink);
+.phone { position:relative; width:min(300px,100%,36vh); aspect-ratio:390/844; border:6px solid var(--ink); border-radius:28px; box-shadow:6px 6px 0 var(--ink);
          background:radial-gradient(circle at 50% 35%,#2a2f3a,#121418); display:flex; align-items:center; justify-content:center; overflow:hidden; }
 .phone.on { background:#232323; }
 .phone iframe { position:absolute; left:0; top:0; width:390px; height:844px; border:0; transform-origin:0 0; }
