@@ -1,0 +1,1 @@
+(window.POSES=window.POSES||{})["pokrix"]={"w": 672, "h": 900, "regions": {"face": [243, 27, 417, 285], "move": [303, 303, 513, 441], "mouth": [292, 196, 403, 270]}, "frames": {"face": ["base", "blink", "focused", "talk"], "move": ["base", "m1"], "mouth": ["vA", "vE", "vM", "vO"]}};
