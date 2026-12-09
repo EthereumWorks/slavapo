@@ -1,0 +1,1 @@
+(window.POSES=window.POSES||{})["unicorn"]={"w": 768, "h": 768, "regions": {"face": [291, 111, 429, 273], "move": [123, 75, 261, 297], "legs": [171, 447, 681, 741], "mouth": [302, 169, 427, 274]}, "frames": {"face": ["base", "blink", "laugh", "talk"], "move": ["base", "m1", "m2"], "legs": ["base", "g1", "g2"], "mouth": ["vA", "vE", "vM", "vO"]}};

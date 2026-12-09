@@ -1,0 +1,1 @@
+(window.POSES=window.POSES||{})["coach"]={"w": 672, "h": 900, "regions": {"face": [267, 123, 405, 285], "move": [405, 195, 645, 429], "mouth": [280, 176, 406, 280]}, "frames": {"face": ["base", "blink", "talk", "thinking"], "move": ["base", "m1"], "mouth": ["vA", "vE", "vM", "vO"]}};

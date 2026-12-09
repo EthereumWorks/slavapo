@@ -1,0 +1,1 @@
+(window.POSES=window.POSES||{})["farewell"]={"w": 672, "h": 900, "regions": {"face": [243, 123, 405, 285], "move": [75, 159, 243, 429], "mouth": [274, 176, 401, 286]}, "frames": {"face": ["base", "blink", "laugh", "talk"], "move": ["base", "m1", "m2"], "mouth": ["vA", "vE", "vM", "vO"]}};

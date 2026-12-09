@@ -1,0 +1,1 @@
+(window.POSES=window.POSES||{})["travel"]={"w": 672, "h": 900, "regions": {"face": [267, 111, 405, 297], "move": [405, 99, 585, 453], "mouth": [280, 185, 404, 284]}, "frames": {"face": ["base", "blink", "laugh", "m1"], "move": ["base", "m1"], "mouth": ["vA", "vE", "vM", "vO"]}};

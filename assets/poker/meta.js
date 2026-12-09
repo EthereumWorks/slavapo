@@ -1,0 +1,1 @@
+(window.POSES=window.POSES||{})["poker"]={"w": 768, "h": 768, "regions": {"face": [318, 171, 477, 381], "move": [219, 387, 420, 585], "mouth": [318, 251, 472, 379]}, "frames": {"face": ["base", "blink", "smirk", "talk"], "move": ["base", "m1"], "mouth": ["vA", "vE", "vM", "vO"]}};

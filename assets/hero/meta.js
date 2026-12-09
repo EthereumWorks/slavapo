@@ -1,0 +1,1 @@
+(window.POSES=window.POSES||{})["hero"]={"w": 672, "h": 900, "regions": {"face": [225, 84, 429, 264], "move": [30, 128, 225, 405], "mouth": [280, 185, 400, 275]}, "frames": {"face": ["base", "blink", "talk", "laugh", "wink"], "move": ["base", "m1", "m2"], "mouth": ["vA", "vE", "vM", "vO"]}};

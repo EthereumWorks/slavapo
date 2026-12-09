@@ -1,0 +1,1 @@
+(window.POSES=window.POSES||{})["community"]={"w": 672, "h": 900, "regions": {"face": [267, 99, 405, 285], "move": [39, 51, 249, 261], "mouth": [280, 185, 404, 289]}, "frames": {"face": ["base", "blink", "shout", "talk"], "move": ["base", "m1"], "mouth": ["vA", "vE", "vM", "vO"]}};

@@ -1,0 +1,1 @@
+(window.POSES=window.POSES||{})["railroader"]={"w": 672, "h": 900, "regions": {"face": [267, 123, 405, 297], "move": [447, 39, 573, 453], "mouth": [280, 185, 400, 287]}, "frames": {"face": ["base", "blink", "laugh", "talk"], "move": ["base", "m1"], "mouth": ["vA", "vE", "vM", "vO"]}};

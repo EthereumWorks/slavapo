@@ -1,0 +1,1 @@
+(window.POSES=window.POSES||{})["crypto"]={"w": 672, "h": 900, "regions": {"face": [267, 123, 405, 285], "move": [42, 82, 255, 330], "mouth": [280, 174, 401, 286]}, "frames": {"face": ["base", "blink", "talk", "wink"], "move": ["base", "nocoin"], "mouth": ["vA", "vE", "vM", "vO"]}};
