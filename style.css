@@ -211,4 +211,5 @@ footer { text-align:center; padding:2.5rem; color:var(--muted); font-size:.85rem
 .tiswrap { max-width:1100px; margin:0 auto; }
 .tiswrap h2 { margin:.3rem 0 1.2rem; }
 .tis .skills { display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
+.tis .skills li:last-child:nth-child(odd) { grid-column:1 / -1; }
 @media (max-width:820px) { .tis .skills { grid-template-columns:1fr; } }

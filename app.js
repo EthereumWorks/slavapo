@@ -90,7 +90,7 @@ const SCRIPT = {
   claude: {
     lines: { igaming: [["I ship with Claude.", "Я делаю продукты с Claude."], ["Code, tools — and this very page.", "Код, инструменты — и эту самую страницу."]],
              gamedev: [["Claude writes the code, I direct.", "Claude пишет код, я руковожу."], ["Even this drawn me came out of that workflow.", "Даже этот нарисованный я — оттуда же."]],
-             indiestone: [["I build my own tools.", "Я делаю себе инструменты."], ["And I'm always upfront about how.", "И всегда честно говорю, как именно."]] },
+             indiestone: [["Claude writes the code, I direct.", "Claude пишет код, я руковожу."], ["And I always tell players how it was made.", "И всегда честно говорю игрокам, как это сделано."]] },
     end: 'base',
     react: [{ face: 'laugh', move: 'once', say: ["Prompt engineering? More like pair programming.", "Промпт-инжиниринг? Скорее парное программирование."] }, { face: 'talk', move: 'once', say: ["Ask me how this page was made.", "Спроси, как сделана эта страница."] },
             { face: 'laugh', move: 'once' }, { face: 'blink', move: 'once', say: ["Compiling…", "Компилирую…"] }],
