@@ -36,11 +36,11 @@ const SCRIPT = {
             { face: 'talk', move: 'once', slot: true, say: ["Provably not rigged.", "Доказуемо честно."] }, { face: 'blink', move: 'once', slot: true }],
   },
   crypto: {
-    lines: { igaming: [["Ethereum since 2017.", "Ethereum с 2017-го."], ["I taught ~100 developers and built a chat of 830.", "Выучил ~100 разработчиков и собрал чат на 830 человек."], ["And yes — I know my way around an airdrop.", "И да — в аирдропах я разбираюсь."]],
-             gamedev: [["Web3 since 2017: contracts, tokens, a whole school.", "Web3 с 2017-го: контракты, токены, целая школа."], ["Airdrops incoming!", "Аирдропы на подлёте!"]] },
+    lines: { igaming: [["Ethereum since 2017.", "Ethereum с 2017-го."], ["I taught ~100 developers and built a chat of 830.", "Выучил ~100 разработчиков и собрал чат на 830 человек."]],
+             gamedev: [["Web3 since 2017: contracts, tokens, a whole school.", "Web3 с 2017-го: контракты, токены, целая школа."], ["Smart contracts were my first love.", "Смарт-контракты — моя первая любовь."]] },
     end: 'wink',
-    react: [{ face: 'wink', toss: true, drops: true, say: ["Airdrop season!", "Сезон аирдропов!"] }, { face: 'talk', toss: true, say: ["Not financial advice. Just a coin flip.", "Не финансовый совет. Просто монетка."] },
-            { face: 'wink', toss: true }, { face: 'talk', drops: true, say: ["Gas fees? I remember 2017.", "Комиссии за газ? Я помню 2017-й."] }, { face: 'talk', toss: true, say: ["Heads — we talk. Tails — we also talk.", "Орёл — созвонимся. Решка — тоже созвонимся."] }],
+    react: [{ face: 'wink', toss: true, say: ["Ethereum since 2017. Still flipping.", "Ethereum с 2017-го. Всё ещё подбрасываю."] }, { face: 'talk', toss: true, say: ["Not financial advice. Just a coin flip.", "Не финансовый совет. Просто монетка."] },
+            { face: 'wink', toss: true }, { face: 'talk', toss: true, say: ["Gas fees? I remember 2017.", "Комиссии за газ? Я помню 2017-й."] }, { face: 'talk', toss: true, say: ["Heads — we talk. Tails — we also talk.", "Орёл — созвонимся. Решка — тоже созвонимся."] }],
   },
   pokrix: {
     lines: { igaming: [["Pokrix: my own game.", "Pokrix — моя собственная игра."], ["Poker hands, falling like blocks. Try it!", "Покерные комбинации падают, как блоки. Попробуй!"]],
@@ -288,7 +288,6 @@ class Character {
     const r = pick(this.script.react, this.lastReact); this.lastReact = r;
     if (!r.run) { this.el.classList.remove('hop'); void this.el.offsetWidth; this.el.classList.add('hop'); }
     if (r.slot) spinSlot();
-    if (r.drops) airdrop();
     if (r.toss) this.toss();
     const rn = r.run ? this.run() : null;
     const mv = r.move ? this.move(r.move, r.move === 'wave' ? 2 : 1) : null;
@@ -313,17 +312,6 @@ async function spinSlot() {
     await sleep(500 + i * 380); clearInterval(timers[i]); reels[i].classList.remove('spin'); reels[i].firstElementChild.textContent = finals[i];
   }
   slotBusy = false;
-}
-
-// аирдропы: ящики на парашютах в разделе крипты
-const CRATE = '<svg viewBox="0 0 40 56"><path d="M4 18 Q20 -6 36 18 Z" fill="#ffc94a" stroke="#0d1321" stroke-width="2.5"/><path d="M6 18 L16 38 M34 18 L24 38 M20 18 L20 38" stroke="#0d1321" stroke-width="1.6"/><rect x="11" y="36" width="18" height="16" rx="2" fill="#3ee6b0" stroke="#0d1321" stroke-width="2.5"/><path d="M11 44 H29" stroke="#0d1321" stroke-width="2"/></svg>';
-function airdrop(n = 7) {
-  const box = document.querySelector('#crypto .drops');
-  for (let i = 0; i < n; i++) {
-    const d = document.createElement('div'); d.className = 'drop'; d.innerHTML = CRATE;
-    d.style.left = (5 + Math.random() * 90) + '%'; d.style.animationDuration = (3 + Math.random() * 2.5) + 's'; d.style.animationDelay = (Math.random() * 1.2) + 's';
-    box.appendChild(d); setTimeout(() => d.remove(), 7000);
-  }
 }
 
 // счётчики
@@ -356,10 +344,9 @@ const io = new IntersectionObserver(es => es.forEach(e => {
   if (e.target.id === 'numbers') e.target.querySelectorAll('[data-count]').forEach(el => { if (!el.dataset.done) { el.dataset.done = 1; countUp(el); } });
   if (e.target.id === 'crisis') e.target.querySelectorAll('.bar i').forEach(i => { i.style.width = i.dataset.w + '%'; });
   if (e.target.id === 'bangkok') spinSlot();
-  if (e.target.id === 'crypto') airdrop(5);
 }), { threshold: 0.45 });
 chars.forEach(c => io.observe(c.stage));
-['numbers', 'crisis', 'bangkok', 'crypto'].forEach(id => { const s = document.getElementById(id); if (s) io.observe(s); });
+['numbers', 'crisis', 'bangkok'].forEach(id => { const s = document.getElementById(id); if (s) io.observe(s); });
 
 document.querySelectorAll('.lang button').forEach(b => b.onclick = () => setLang(b.dataset.lang));
 // обложки YouTube могут не загрузиться (внешние картинки запрещены там, где лежит страница) — тогда плитка без картинки
