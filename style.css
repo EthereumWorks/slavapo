@@ -228,3 +228,17 @@ footer { text-align:center; padding:2.5rem; color:var(--muted); font-size:.85rem
 .quotes figcaption { font-size:.82rem; color:#3a4560; }
 .quotes figcaption b { color:var(--ink); }
 @media (max-width:820px) { .quotes { grid-template-columns:1fr; } }
+
+/* кейс Railroader: главное дизайнерское решение */
+.keydec { background:#ffffff0a; border:2px solid var(--gold); border-radius:18px; padding:1.3rem 1.4rem; margin-bottom:1.4rem; }
+.kd-label { display:inline-block; font-weight:800; font-size:.75rem; letter-spacing:.14em; text-transform:uppercase; color:var(--ink); background:var(--gold); border-radius:8px; padding:.2rem .6rem; }
+.keydec h3 { font-family:Bangers,Impact,sans-serif; font-size:clamp(1.5rem,2.4vw,2rem); letter-spacing:.02em; color:#fff; margin:.5rem 0 .4rem; }
+.kd-head p, .kd-foot { color:#e9eefb; }
+.kd-opts { display:grid; grid-template-columns:1fr 1fr 1.25fr; gap:.8rem; margin:1rem 0; }
+.kd-opts > div { border-radius:12px; padding:.75rem .9rem; background:#ffffff08; border:2px solid #ffffff14; }
+.kd-opts b { display:block; margin-bottom:.25rem; }
+.kd-opts span { color:#cfd8ec; font-size:.92rem; }
+.kd-no b::before { content:"✗ "; color:#e2582b; }
+.kd-yes { border-color:var(--mint) !important; background:#3ee6b014 !important; }
+.kd-yes b::before { content:"✓ "; color:var(--mint); }
+@media (max-width:820px) { .kd-opts { grid-template-columns:1fr; } }
