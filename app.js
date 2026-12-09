@@ -42,6 +42,14 @@ const SCRIPT = {
     react: [{ face: 'wink', toss: true, drops: true, say: ["Airdrop season!", "Сезон аирдропов!"] }, { face: 'talk', toss: true, say: ["Not financial advice. Just a coin flip.", "Не финансовый совет. Просто монетка."] },
             { face: 'wink', toss: true }, { face: 'talk', drops: true, say: ["Gas fees? I remember 2017.", "Комиссии за газ? Я помню 2017-й."] }, { face: 'talk', toss: true, say: ["Heads — we talk. Tails — we also talk.", "Орёл — созвонимся. Решка — тоже созвонимся."] }],
   },
+  pokrix: {
+    lines: { igaming: [["Pokrix: my own game.", "Pokrix — моя собственная игра."], ["Poker hands, falling like blocks. Try it!", "Покерные комбинации падают, как блоки. Попробуй!"]],
+             gamedev: [["Pokrix: a mechanic I invented.", "Pokrix — механика, которую я придумал."], ["Poker meets falling blocks. Press play!", "Покер встречает падающие блоки. Жми «Играть»!"]] },
+    end: 'focused',
+    react: [{ face: 'focused', move: 'wave', say: ["Royal flush incoming…", "Сейчас будет роял-флеш…"] }, { face: 'talk', move: 'wave', say: ["One more game. Just one.", "Ещё одну партию. Только одну."] },
+            { face: 'focused', move: 'wave' }, { face: 'talk', say: ["Beat my high score, then we talk salary.", "Побей мой рекорд — потом обсудим зарплату."] },
+            { face: 'focused', move: 'wave', say: ["Left, left, drop!", "Влево, влево, вниз!"] }],
+  },
   unicorn: {
     lines: { igaming: [["2018: I co-founded UnicornGO.", "2018-й: я сооснователь UnicornGO."], ["NFT unicorns — three years before NFTs were cool.", "NFT-единороги — за три года до моды на NFT."]],
              gamedev: [["UnicornGO: I was CTO and game designer.", "UnicornGO: я был CTO и геймдизайнером."], ["Breeding, trading, smart contracts — giddy-up!", "Разведение, торговля, смарт-контракты — н-но!"]] },
@@ -360,3 +368,12 @@ document.querySelectorAll('.videos img').forEach(i => { const off = () => i.clos
 document.getElementById('slot').onclick = spinSlot;
 document.title = document.documentElement.dataset['title' + (lang() === 'ru' ? 'Ru' : 'En')] || document.title;
 { const hero = chars.find(c => c.name === 'hero'); if (hero && window.scrollY < innerHeight / 2) hero.intro(); }
+
+// Pokrix: игра грузится только по кнопке
+(() => {
+  const b = document.getElementById('pokrixPlay'); if (!b) return;
+  b.onclick = () => {
+    const f = Object.assign(document.createElement('iframe'), { src: 'https://pokrix-mobile-u74r.vercel.app/', title: 'Pokrix', allow: 'fullscreen; autoplay' });
+    const box = document.getElementById('pokrixPhone'); box.innerHTML = ''; box.appendChild(f); box.classList.add('on');
+  };
+})();
