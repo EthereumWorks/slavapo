@@ -8,7 +8,7 @@ const SCRIPT = {
   hero: {
     lines: { igaming: [["Hi! I'm Slava Po.", "Привет! Я Слава По."], ["Poker pro since 2009, Ethereum dev since 2017.", "В покере с 2009-го, в Ethereum с 2017-го."], ["Scroll down — I'll show you around.", "Листай вниз — я всё покажу."]],
              gamedev: [["Hi! I'm Slava Po.", "Привет! Я Слава По."], ["Game designer. I build with AI.", "Геймдизайнер. Строю игры с ИИ."], ["My Railroader mod has 55,000 subscribers. All aboard!", "У моего мода Railroader 55 000 подписчиков. Все на борт!"]],
-             ai: [["Hi! I'm Slava Po.", "Привет! Я Слава По."], ["I build products with AI — and teach people to.", "Делаю продукты на ИИ — и учу этому других."], ["Scroll down — I'll show you what I can do.", "Листай вниз — покажу, что умею."]],
+             ai: [["Hi! I'm Slava Po.", "Привет! Я Слава По."], ["I build products with AI — and show others how.", "Делаю продукты на ИИ — и показываю, как это делать."], ["Scroll down — I'll show you what I can do.", "Листай вниз — покажу, что умею."]],
              indiestone: [["Hi, Indie Stone! I'm Slava Po.", "Привет, Indie Stone! Я Слава По."], ["I made Railroader — trains for Project Zomboid.", "Я сделал Railroader — поезда для Project Zomboid."], ["Now I'd love to work on the game itself.", "Теперь хочу работать над самой игрой."]] },
     end: 'wink',
     react: [{ face: 'laugh', move: 'wave' }, { face: 'wink', move: 'wave', say: ["Yep, that's me. Drawn, but accurate.", "Да, это я. Нарисованный, но похож."] },
@@ -91,7 +91,7 @@ const SCRIPT = {
   claude: {
     lines: { igaming: [["I ship with Claude.", "Я делаю продукты с Claude."], ["Code, tools — and this very page.", "Код, инструменты — и эту самую страницу."]],
              gamedev: [["Claude writes the code, I direct.", "Claude пишет код, я руковожу."], ["Even this drawn me came out of that workflow.", "Даже этот нарисованный я — оттуда же."]],
-             ai: [["Claude writes the code, I direct.", "Claude пишет код, я руковожу."], ["I can teach you the same workflow.", "Могу научить тебя так же."]],
+             ai: [["Claude writes the code, I direct.", "Claude пишет код, я руковожу."], ["The first consultation is free.", "Первая консультация — бесплатно."]],
              indiestone: [["Claude writes the code, I direct.", "Claude пишет код, я руковожу."], ["And I always tell players how it was made.", "И всегда честно говорю игрокам, как это сделано."]] },
     end: 'base',
     react: [{ face: 'laugh', move: 'once', say: ["Prompt engineering? More like pair programming.", "Промпт-инжиниринг? Скорее парное программирование."] }, { face: 'talk', move: 'once', say: ["Ask me how this page was made.", "Спроси, как сделана эта страница."] },
