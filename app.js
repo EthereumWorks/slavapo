@@ -7,7 +7,7 @@ const pick = (arr, not) => { const a = arr.length > 1 ? arr.filter(x => x !== no
 const SCRIPT = {
   hero: {
     lines: { igaming: [["Hi! I'm Slava Po.", "Привет! Я Слава По."], ["Poker pro since 2009, Ethereum dev since 2017.", "В покере с 2009-го, в Ethereum с 2017-го."], ["Scroll down — I'll show you around.", "Листай вниз — я всё покажу."]],
-             gamedev: [["Hi! I'm Slava Po.", "Привет! Я Слава По."], ["Game designer. I build with AI.", "Геймдизайнер. Строю игры с ИИ."], ["My Railroader mod has 55,000 subscribers. All aboard!", "У моего мода Railroader 55 000 подписчиков. Все на борт!"]],
+             gamedev: [["Hi! I'm Slava Po.", "Привет! Я Слава По."], ["Game designer. I build with AI.", "Геймдизайнер. Строю игры с ИИ."], ["My Railroader mod has {subs} subscribers. All aboard!", "У моего мода Railroader {subs_ru} подписчиков. Все на борт!"]],
              ai: [["Hi! I'm Slava Po.", "Привет! Я Слава По."], ["I build products with AI — and show others how.", "Делаю продукты на ИИ — и показываю, как это делать."], ["Scroll down — I'll show you what I can do.", "Листай вниз — покажу, что умею."]],
              indiestone: [["Hi, Indie Stone! I'm Slava Po.", "Привет, Indie Stone! Я Слава По."], ["I made Railroader — trains for Project Zomboid.", "Я сделал Railroader — поезда для Project Zomboid."], ["Now I'd love to work on the game itself.", "Теперь хочу работать над самой игрой."]] },
     end: 'wink',
@@ -68,8 +68,8 @@ const SCRIPT = {
             { face: 'laugh' }, { face: 'talk', say: ["Yes, I filmed all of it.", "Да, я всё это снял."] }, { face: 'talk', move: 'hold', say: ["I can see your office from here.", "Отсюда видно твой офис."] }],
   },
   railroader: {
-    lines: { igaming: [["My hobby got a little out of hand.", "Моё хобби немного вышло из-под контроля."], ["Railroader: 55,000 subscribers in four months.", "Railroader: 55 000 подписчиков за четыре месяца."]],
-             gamedev: [["Meet Railroader!", "Знакомься — Railroader!"], ["Drivable trains, multiplayer, rolling stock — 55,000 subscribers.", "Управляемые поезда, мультиплеер, вагоны — 55 000 подписчиков."], ["TOOT TOOT!", "ТУ-ТУ!"]] },
+    lines: { igaming: [["My hobby got a little out of hand.", "Моё хобби немного вышло из-под контроля."], ["Railroader: {subs} subscribers in under {months} months.", "Railroader: {subs_ru} подписчиков меньше чем за {months_ru}."]],
+             gamedev: [["Meet Railroader!", "Знакомься — Railroader!"], ["Drivable trains, multiplayer, rolling stock — {subs} subscribers.", "Управляемые поезда, мультиплеер, вагоны — {subs_ru} подписчиков."], ["TOOT TOOT!", "ТУ-ТУ!"]] },
     end: 'laugh',
     react: [{ face: 'laugh', move: 'once', say: ["TOOT TOOT!", "ТУ-ТУ!"] }, { face: 'talk', move: 'once', say: ["Next stop: your studio.", "Следующая станция — твоя студия."] },
             { face: 'laugh', move: 'once' }, { face: 'talk', say: ["Mind the gap.", "Осторожно, двери закрываются."] }, { face: 'blink', move: 'once', say: ["All aboard!", "Все на борт!"] }],
@@ -109,7 +109,11 @@ const SCRIPT = {
 
 function track() { return document.body.dataset.track; }
 const lang = () => document.documentElement.lang === 'ru' ? 'ru' : 'en';
-const tx = v => Array.isArray(v) ? v[lang() === 'ru' ? 1 : 0] : v;   // реплика на текущем языке
+// живые цифры мода (число подписчиков и т. п.): значения на момент сборки вписаны в страницу (window.STATS),
+// свежие — в stats.json, который раз в сутки обновляет задача GitHub; в репликах — метки вида {subs}
+const STATS = Object.assign({}, window.STATS);
+const live = s => typeof s === 'string' ? s.replace(/\{(\w+)\}/g, (m, k) => k in STATS ? STATS[k] : m) : s;
+const tx = v => live(Array.isArray(v) ? v[lang() === 'ru' ? 1 : 0] : v);   // реплика на текущем языке
 
 // барабаны нарисованного автомата в позе bangkok: окна барабанов в пикселях исходной картинки 1024×1024
 // монета в позе crypto: центр и диаметр в пикселях исходной картинки 896×1200
@@ -319,6 +323,18 @@ async function spinSlot() {
   }
   slotBusy = false;
 }
+
+// свежие цифры из stats.json: текст с data-live, счётчики с data-live-count (если уже досчитали — показываем новое число)
+fetch('stats.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(s => {
+  if (!s) return;
+  for (const k in s) if (typeof s[k] === 'string' || typeof s[k] === 'number') STATS[k] = s[k];
+  document.querySelectorAll('[data-live]').forEach(el => { if (el.dataset.live in STATS) el.textContent = STATS[el.dataset.live]; });
+  document.querySelectorAll('[data-live-count]').forEach(el => {
+    if (!(el.dataset.liveCount in STATS)) return;
+    el.dataset.count = STATS[el.dataset.liveCount];
+    if (el.dataset.done) countUp(el);
+  });
+}).catch(() => {});
 
 // счётчики
 function countUp(el) {
