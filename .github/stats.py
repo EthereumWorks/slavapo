@@ -1,9 +1,9 @@
-"""Живые цифры мода Railroader для страниц: подписчики и возраст мода — из открытого Steam API (оценок и комментариев там нет; на страницах они вписаны руками).
+"""Живые цифры мода Railroader для страниц: подписчики и возраст мода - из открытого Steam API (оценок и комментариев там нет; на страницах они вписаны руками).
 
-    python site_src/stats.py [куда.json]      — по умолчанию site/stats.json
+    python site_src/stats.py [куда.json]      - по умолчанию site/stats.json
 
 Пишет и сами числа (raw), и готовые к показу строки: число подписчиков округлено вниз до тысяч, чтобы текст на странице никогда не завышал. Если Steam не ответил, остаются прежние значения из файла.
-Этот же файл раз в сутки запускает задача GitHub в репозитории сайта (.github/workflows/steam-stats.yml) — только стандартная библиотека.
+Этот же файл раз в сутки запускает задача GitHub в репозитории сайта (.github/workflows/steam-stats.yml) - только стандартная библиотека.
 """
 import datetime as dt
 import json
@@ -42,7 +42,7 @@ def show(raw, today):
     subs = n(raw['subs'], 1000)
     s.update(subs=en(subs), subs_ru=ru(subs), subs_k=f'{subs // 1000}K', subs_n=subs)
     days = (today - dt.datetime.fromtimestamp(raw['created'], dt.timezone.utc).date()).days
-    m = int(days / 30.44) + 1                                         # «меньше чем за m месяцев» — всегда правда
+    m = int(days / 30.44) + 1                                         # «меньше чем за m месяцев» - всегда правда
     s['months'] = EN[m] if m < len(EN) else str(m)
     w = RU[m] if m < len(RU) else str(m)
     s['months_ru'] = w + NB + ('месяц' if m % 10 == 1 and m % 100 != 11 else 'месяца' if m % 10 in (2, 3, 4) and m % 100 not in (12, 13, 14) else 'месяцев')
