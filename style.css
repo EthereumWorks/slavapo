@@ -215,7 +215,7 @@ footer { text-align:center; padding:2.5rem; color:var(--muted); font-size:.85rem
 .openfor b { color:var(--mint); }
 .card .openfor { margin:.2rem 0 1rem; max-width:none; }
 .tis .skills, .case .skills { display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
-.tis .skills li:last-child:nth-child(odd) { grid-column:1 / -1; }
+.tis .skills li:last-child:nth-child(odd), .case .skills > li:last-child:nth-child(odd) { grid-column:1 / -1; }
 @media (max-width:820px) { .tis .skills, .case .skills { grid-template-columns:1fr; } }
 
 /* кейс Railroader: пункты внутри карточек */
