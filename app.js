@@ -266,7 +266,7 @@ class Character {
     if (lips) this.face('base');
     for (const ch of text) {
       span.textContent += ch;
-      const stop = /[.,!?…-:]/.test(ch);
+      const stop = /[.,!?…:\-]/.test(ch);
       if (lips) {
         const now = performance.now();
         if (stop) this.mouth(null);
