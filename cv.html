@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en" data-title-en="Slava Poskonin - CV" data-title-ru="Слава Посконин - резюме">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Slava Poskonin - CV</title>
+<meta name="description" content="Product developer with AI, game designer, community manager. Remote, GMT+7, open to relocation.">
+<meta property="og:title" content="Slava Poskonin - CV / Слава Посконин - резюме">
+<meta property="og:description" content="Разработчик продуктов с ИИ, геймдизайнер, комьюнити-менеджер. Product developer with AI, game designer, community manager.">
+<meta property="og:type" content="profile">
+<meta property="og:url" content="https://ethereumworks.github.io/slavapo/cv">
+<style>
+@page { size: A4; margin: 13mm 14mm 12mm; }
+* { box-sizing: border-box; }
+:root { --ink: #1b2230; --muted: #5b6475; --line: #d5dae3; --accent: #1f4f8a; --soft: #f1f4f9; }
+html[lang="en"] [data-l="ru"], html[lang="ru"] [data-l="en"] { display: none !important; }
+body { margin: 0; font: 9.7pt/1.45 "Segoe UI", Inter, "Helvetica Neue", Arial, sans-serif; color: var(--ink); background: #e9ecf1; }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* панель на экране: язык и PDF; в печати не видна */
+.bar { position: sticky; top: 0; z-index: 2; background: #fff; border-bottom: 1px solid var(--line); }
+.bar .in { max-width: 210mm; margin: 0 auto; padding: 8px 16px; display: flex; align-items: center; gap: 12px; font-size: 10pt; }
+.bar .who { font-weight: 600; margin-right: auto; }
+.lang { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.lang button { border: 0; background: #fff; padding: 4px 10px; font: inherit; color: var(--muted); cursor: pointer; }
+html[lang="en"] .lang [data-lang="en"], html[lang="ru"] .lang [data-lang="ru"] { background: var(--accent); color: #fff; }
+.pdf { border: 1px solid var(--accent); border-radius: 6px; padding: 4px 12px; font-weight: 600; }
+
+.sheet { max-width: 210mm; margin: 18px auto 40px; background: #fff; padding: 15mm 15mm 13mm; box-shadow: 0 1px 3px rgba(20,30,50,.12), 0 8px 30px rgba(20,30,50,.08); }
+
+.top { display: flex; justify-content: space-between; gap: 20px; border-bottom: 2px solid var(--ink); padding-bottom: 9px; }
+h1 { font-size: 24pt; line-height: 1.05; margin: 0; font-weight: 700; letter-spacing: -.01em; }
+h1 small { font-size: 11pt; font-weight: 500; color: var(--muted); margin-left: 6px; letter-spacing: 0; }
+.role { font-size: 11.5pt; font-weight: 600; color: var(--accent); margin: 5px 0 7px; }
+.meta { display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 9pt; color: #3a4356; }
+.meta b { color: var(--ink); font-weight: 600; }
+.contacts { text-align: right; font-size: 9pt; line-height: 1.6; white-space: nowrap; }
+
+h2 { font-size: 9.5pt; text-transform: uppercase; letter-spacing: .13em; color: var(--accent); margin: 13px 0 6px; padding-bottom: 3px; border-bottom: 1px solid var(--line); font-weight: 700; }
+p { margin: 0 0 5px; }
+ul { margin: 2px 0 0; padding-left: 15px; }
+li { margin: 0 0 2.5px; }
+
+.offer { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 18px; }
+.offer div { break-inside: avoid; }
+.offer b { display: block; }
+
+.nums { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin: 10px 0 3px; }
+.nums div { background: var(--soft); border-radius: 5px; padding: 6px 7px; font-size: 8pt; line-height: 1.25; color: #3a4356; }
+.nums b { display: block; font-size: 12.5pt; color: var(--ink); line-height: 1.2; }
+.small { font-size: 8.4pt; color: var(--muted); }
+
+.job { margin: 0 0 8px; break-inside: avoid; }
+.job .h { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+.job .h b { font-size: 10pt; }
+.job .h span { color: var(--muted); font-size: 9pt; white-space: nowrap; }
+.job .sub { color: var(--muted); font-size: 9pt; margin: 0 0 2px; }
+.job:has(ul) { break-inside: auto; }
+.job .h, .job .sub { break-after: avoid; }
+li { break-inside: avoid; }
+.job em { font-style: normal; color: var(--muted); font-size: 8.5pt; }
+
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; }
+.skill { margin-bottom: 5px; break-inside: avoid; }
+.skill b { display: block; }
+blockquote { margin: 0 0 3px; font-style: italic; }
+.keep { break-inside: avoid; }
+
+@media print {
+  body { background: #fff; }
+  .bar { display: none; }
+  .sheet { max-width: none; margin: 0; padding: 0; box-shadow: none; }
+}
+@media (max-width: 720px) {
+  .sheet { margin: 0; padding: 18px 16px; box-shadow: none; }
+  .top { flex-direction: column; }
+  .contacts { text-align: left; }
+  .nums { grid-template-columns: repeat(2, 1fr); }
+  .offer, .two { grid-template-columns: 1fr; }
+  .job .h { flex-direction: column; gap: 0; }
+}
+</style>
+</head>
+<body>
+
+<div class="bar"><div class="in">
+  <span class="who"><span data-l="en">Slava Poskonin - CV</span><span data-l="ru">Слава Посконин - резюме</span></span>
+  <div class="lang" role="group" aria-label="Language"><button data-lang="en">EN</button><button data-lang="ru">RU</button></div>
+  <a class="pdf" href="SlavaPo_CV_EN.pdf" data-l="en" download>Download PDF</a><a class="pdf" href="SlavaPo_CV_RU.pdf" data-l="ru" download>Скачать PDF</a>
+</div></div>
+
+<main class="sheet">
+
+<div class="top">
+  <div>
+    <h1><span data-l="en">Slava Poskonin</span><span data-l="ru">Слава Посконин</span> <small>Slava Po</small></h1>
+    <div class="role"><span data-l="en">Product developer with AI · Game designer · Community manager</span><span data-l="ru">Разработчик продуктов с ИИ · геймдизайнер · комьюнити-менеджер</span></div>
+    <div class="meta">
+      <span><b><span data-l="en">Phuket, Thailand</span><span data-l="ru">Пхукет, Таиланд</span></b> · GMT+7, <span data-l="en">overlap with Europe 10:00-16:00 CET</span><span data-l="ru">с Европой пересекаюсь 10:00-16:00 CET</span></span>
+      <span><span data-l="en">Full-time, part-time, contract or project</span><span data-l="ru">Полная или частичная занятость, контракт, проект</span></span>
+      <span><span data-l="en">Remote - <b>open to relocation</b></span><span data-l="ru">Удалённо - <b>готов к переезду</b></span></span>
+    </div>
+  </div>
+  <div class="contacts">
+    Telegram <a href="https://t.me/SlavaPoe">@SlavaPoe</a><br>
+    <a href="mailto:v.poskonin@gmail.com">v.poskonin@gmail.com</a><br>
+    GitHub <a href="https://github.com/EthereumWorks">EthereumWorks</a>
+  </div>
+</div>
+
+<h2><span data-l="en">Summary</span><span data-l="ru">Кратко</span></h2>
+<p><span data-l="en">Software engineer by education. I build digital products end to end - idea, design, development, launch and the community of users around them. For the past two years I have worked with AI (Claude) as my development team: my latest product, <b>Railroader</b>, a mod for the survival game Project Zomboid, reached <b>61,000 subscribers</b> on Steam in under five months with a 5-star rating.</span><span data-l="ru">Инженер-программист по образованию. Делаю цифровые продукты целиком: идея, дизайн, разработка, запуск и сообщество пользователей. Последние два года работаю с ИИ (Claude) как с командой разработки: мой последний продукт, <b>Railroader</b> - мод для игры-выживания Project Zomboid, меньше чем за пять месяцев собрал <b>61 000 подписчиков</b> в Steam с оценкой 5 звёзд.</span></p>
+<p><span data-l="en">Background: game development and iGaming, Ethereum and smart contracts since 2017, a school for developers, and poker since 2009 - years of working with numbers, risk and player behaviour.</span><span data-l="ru">За плечами: разработка игр и iGaming, Ethereum и смарт-контракты с 2017 года, своя школа разработчиков и покер с 2009 года - годы работы с цифрами, риском и поведением игроков.</span></p>
+
+<div class="nums">
+  <div><b><span data-l="en">61,000</span><span data-l="ru">61 000</span></b><span data-l="en">Steam subscribers</span><span data-l="ru">подписчиков в Steam</span></div>
+  <div><b><span data-l="en">5 stars</span><span data-l="ru">5 звёзд</span></b><span data-l="en">from 1,580 ratings</span><span data-l="ru">из 1 580 оценок</span></div>
+  <div><b>19</b><span data-l="en">updates in 3.5 months</span><span data-l="ru">обновлений за 3,5 месяца</span></div>
+  <div><b><span data-l="en">300,000+</span><span data-l="ru">300 000+</span></b><span data-l="en">views of videos by other creators</span><span data-l="ru">просмотров видео других авторов</span></div>
+  <div><b>~100</b><span data-l="en">developers trained</span><span data-l="ru">выпускников школы разработчиков</span></div>
+  <div><b><span data-l="en">18,000</span><span data-l="ru">18 000</span></b><span data-l="en">lines of Python in two weeks, with Claude</span><span data-l="ru">строк Python за две недели с Claude</span></div>
+</div>
+<p class="small"><span data-l="en">Steam numbers as of 21 December 2026. Mod page:</span><span data-l="ru">Цифры Steam на 21 декабря 2026. Страница мода:</span> <a href="https://steamcommunity.com/sharedfiles/filedetails/?id=3774360904">steamcommunity.com/sharedfiles/filedetails/?id=3774360904</a></p>
+
+<h2><span data-l="en">What I can do for you</span><span data-l="ru">Чем могу быть полезен</span></h2>
+<div class="offer">
+  <div><b><span data-l="en">AI development and automation</span><span data-l="ru">ИИ-разработка и автоматизация</span></b><span data-l="en">Internal tools, scripts and bots, data processing, websites and landing pages - built fast with Claude, tested and documented.</span><span data-l="ru">Внутренние инструменты, скрипты и боты, обработка данных, сайты и лендинги - быстро, с Claude, с проверкой и документацией.</span></div>
+  <div><b><span data-l="en">Product and game design</span><span data-l="ru">Продукт и геймдизайн</span></b><span data-l="en">From concept and mechanics to a working prototype, a release plan and updates driven by user feedback.</span><span data-l="ru">От идеи и механик до рабочего прототипа, плана выпуска и обновлений по отзывам пользователей.</span></div>
+  <div><b><span data-l="en">Community and communications</span><span data-l="ru">Сообщество и коммуникации</span></b><span data-l="en">Discord, Telegram, YouTube; user support, volunteers and translators; calm handling of public criticism.</span><span data-l="ru">Discord, Telegram, YouTube; поддержка пользователей, волонтёры и переводчики; спокойная работа с публичной критикой.</span></div>
+  <div><b><span data-l="en">Teaching and onboarding</span><span data-l="ru">Обучение и ввод в работу</span></b><span data-l="en">I founded a school for developers and coached at a poker school; I can show a team how to work with AI in practice.</span><span data-l="ru">Создал школу разработчиков и был тренером в покерной школе; могу показать команде, как работать с ИИ на практике.</span></div>
+</div>
+
+<h2><span data-l="en">Experience</span><span data-l="ru">Опыт</span></h2>
+
+<div class="job">
+  <div class="h"><b><span data-l="en">Railroader - mod for Project Zomboid (Steam Workshop)</span><span data-l="ru">Railroader - мод для Project Zomboid (Steam Workshop)</span></b><span><span data-l="en">Jul 2026 - now</span><span data-l="ru">июль 2026 - сейчас</span></span></div>
+  <div class="sub"><span data-l="en">Founder: product owner, game designer, lead developer, community manager</span><span data-l="ru">Автор: владелец продукта, геймдизайнер, ведущий разработчик, комьюнити-менеджер</span></div>
+  <ul>
+    <li><span data-l="en"><b>Product:</b> drivable trains, a railway profession and a caboose to live in, built into the base game's rules. 61,000 subscribers, 5 stars from 1,580 ratings, 300,000+ views of videos by other creators.</span><span data-l="ru"><b>Продукт:</b> управляемые поезда, профессия железнодорожника и жилой вагон, встроенные в правила самой игры. 61 000 подписчиков, 5 звёзд из 1 580 оценок, больше 300 000 просмотров видео других авторов.</span></li>
+    <li><span data-l="en"><b>Delivery:</b> 19 updates in 3.5 months; before the multiplayer release - 9 release candidates and 4 live-server test evenings with 9 volunteers, ~50 defects fixed; a manual, an FAQ and a guide for server admins.</span><span data-l="ru"><b>Выпуск:</b> 19 обновлений за 3,5 месяца; перед выходом мультиплеера - 9 релиз-кандидатов и 4 вечера тестов на живом сервере с 9 волонтёрами, исправлено около 50 дефектов; руководство, FAQ и гайд для админов серверов.</span></li>
+    <li><span data-l="en"><b>Team without a budget:</b> up to 20 contributors - testers, a 3D artist, code reviewers, translators into 10 languages; three add-on mods by other authors are built on the mod's open API.</span><span data-l="ru"><b>Команда без бюджета:</b> до 20 участников - тестеры, 3D-художник, код-ревьюеры, переводчики на 10 языков; три мода-дополнения других авторов построены на открытом API мода.</span></li>
+    <li><span data-l="en"><b>Crisis management:</b> in launch week a popular Reddit post criticised the 3D model and me. I answered openly, explained what AI did and did not do, and shipped a rebuilt model a week later (67,647 → 9,600 triangles). Ratings returned to the top.</span><span data-l="ru"><b>Кризис:</b> в неделю запуска популярный пост на Reddit раскритиковал 3D-модель и меня. Я ответил открыто, объяснил, что делал ИИ, а что нет, и через неделю выпустил пересобранную модель (67 647 → 9 600 треугольников). Оценки вернулись к высшим.</span></li>
+    <li><span data-l="en"><b>Engineering:</b> server-authoritative multiplayer, a unit-tested physics core, download size cut by 54% after a community code review.</span><span data-l="ru"><b>Техника:</b> мультиплеер с сервером в роли арбитра, ядро физики с тестами, размер загрузки уменьшен на 54% после код-ревью сообщества.</span></li>
+  </ul>
+  <em>Lua · <span data-l="en">multiplayer</span><span data-l="ru">мультиплеер</span> · Steam Workshop · Discord · YouTube · Claude</em>
+</div>
+
+<div class="job">
+  <div class="h"><b><span data-l="en">Development with AI - own projects</span><span data-l="ru">Разработка с ИИ - собственные проекты</span></b><span><span data-l="en">2024 - now</span><span data-l="ru">2024 - сейчас</span></span></div>
+  <ul>
+    <li><span data-l="en">A 16-tool pipeline that rebuilt a 3D model to production quality in one week, every dimension within 0.15% of the original.</span><span data-l="ru">Конвейер из 16 инструментов: за неделю пересобрал 3D-модель до рабочего качества, все размеры - в пределах 0,15% от оригинала.</span></li>
+    <li><span data-l="en">A video production engine, ~18,000 lines of Python in two weeks: script, animated character, voice, music and editing in one pipeline; used for my YouTube videos.</span><span data-l="ru">Движок для производства видео, около 18 000 строк Python за две недели: сценарий, анимированный персонаж, голос, музыка и монтаж в одном конвейере; на нём сделаны мои ролики для YouTube.</span></li>
+    <li><span data-l="en">An analytical calculator for tournament decisions (ICM) with its own solver; results checked against the commercial tools ICMIZER and HRC.</span><span data-l="ru">Аналитический калькулятор турнирных решений (ICM) с собственным солвером; результаты сверены с коммерческими ICMIZER и HRC.</span></li>
+    <li><span data-l="en">Pokrix, my own puzzle game with an original mechanic: poker hands built from falling cards.</span><span data-l="ru">Pokrix - своя игра-головоломка с оригинальной механикой: покерные комбинации из падающих карт.</span></li>
+  </ul>
+  <em>Claude · Claude Code · Python · JavaScript</em>
+</div>
+
+<div class="job">
+  <div class="h"><b><span data-l="en">Casino game developer - B2B iGaming studio, Bangkok (under NDA)</span><span data-l="ru">Разработчик казино-игр - B2B iGaming-студия, Бангкок (NDA)</span></b><span>2018 - 2019</span></div>
+  <p><span data-l="en">Production game code: RNG math, gameplay features in Unity, prototypes of a slot algorithm and a card game.</span><span data-l="ru">Боевой код игр: математика генератора случайных чисел (RNG), игровые функции на Unity, прототипы алгоритма слота и карточной игры.</span> <em>Unity · C++ · JavaScript</em></p>
+</div>
+
+<div class="job">
+  <div class="h"><b><span data-l="en">Co-founder, CTO and game designer - UnicornGO</span><span data-l="ru">Сооснователь, технический директор и геймдизайнер - UnicornGO</span></b><span>2018</span></div>
+  <p><span data-l="en">A collectible game on Ethereum about breeding and trading unicorns, years before the NFT boom: game design and all technical work. Covered by Coinspeaker and Finance Magnates.</span><span data-l="ru">Коллекционная игра на Ethereum - разведение и торговля единорогами, за годы до бума NFT: геймдизайн и вся техническая часть. Писали Coinspeaker и Finance Magnates.</span> <em>Solidity · JavaScript</em></p>
+</div>
+
+<div class="job">
+  <div class="h"><b><span data-l="en">Founder - EthereumWorks, smart-contract school and studio</span><span data-l="ru">Основатель - EthereumWorks, школа и студия смарт-контрактов</span></b><span>2017 - 2019</span></div>
+  <p><span data-l="en">A school that trained ~100 developers, an 830-member developer chat, smart contracts for client projects. Speaker at the Crypto Games Conference, Minsk (2018).</span><span data-l="ru">Школа, выпустившая около 100 разработчиков, чат разработчиков на 830 участников, смарт-контракты для проектов клиентов. Спикер Crypto Games Conference, Минск (2018).</span></p>
+</div>
+
+<div class="job">
+  <div class="h"><b><span data-l="en">Professional poker player and coach</span><span data-l="ru">Профессиональный игрок в покер и тренер</span></b><span><span data-l="en">2009 - now</span><span data-l="ru">2009 - сейчас</span></span></div>
+  <p><span data-l="en">Winning online player since 2009; Spin &amp; Go coach at the VPluse school (2015-2017); 1st place, APPT Macau side event (2011).</span><span data-l="ru">В плюсе онлайн с 2009 года; тренер по Spin &amp; Go в школе VPluse (2015-2017); 1 место в турнире серии APPT Macau (2011).</span></p>
+</div>
+
+<div class="job">
+  <div class="h"><b><span data-l="en">Software engineer</span><span data-l="ru">Инженер-программист</span></b><span>2005 - 2009</span></div>
+  <p><span data-l="en">Software engineer at an industrial plant, then at Rusklimat, a national climate-equipment company.</span><span data-l="ru">Инженер-программист на промышленном заводе, затем работа в компании «Русклимат».</span></p>
+</div>
+
+<div class="two keep">
+  <div>
+    <h2><span data-l="en">Skills</span><span data-l="ru">Навыки</span></h2>
+    <div class="skill"><b><span data-l="en">Development</span><span data-l="ru">Разработка</span></b>Python, JavaScript / Node.js, Lua, C++, Unity, Solidity; <span data-l="en">websites, bots, multiplayer</span><span data-l="ru">сайты, боты, мультиплеер</span>.</div>
+    <div class="skill"><b><span data-l="en">AI</span><span data-l="ru">ИИ</span></b><span data-l="en">Claude and Claude Code: multi-step pipelines, automation and tooling - not just prompts.</span><span data-l="ru">Claude и Claude Code: многошаговые конвейеры, автоматизация и инструменты, а не только промпты.</span></div>
+    <div class="skill"><b><span data-l="en">Product</span><span data-l="ru">Продукт</span></b><span data-l="en">Game and systems design, release planning, playtesting, working with user feedback.</span><span data-l="ru">Геймдизайн и проектирование систем, план выпусков, тесты с игроками, работа с отзывами.</span></div>
+    <div class="skill"><b><span data-l="en">Community</span><span data-l="ru">Сообщество</span></b><span data-l="en">Discord, Telegram, YouTube, Steam; volunteers and translators.</span><span data-l="ru">Discord, Telegram, YouTube, Steam; волонтёры и переводчики.</span></div>
+  </div>
+  <div>
+    <h2><span data-l="en">Languages and education</span><span data-l="ru">Языки и образование</span></h2>
+    <p><span data-l="en">Russian - native. English - B2, fluent in writing. Thai - beginner.</span><span data-l="ru">Русский - родной. Английский - B2, свободно письменно. Тайский - начальный.</span></p>
+    <p><span data-l="en">Software engineer, Ulyanovsk State Technical University, 2006.</span><span data-l="ru">Инженер-программист, Ульяновский государственный технический университет, 2006.</span></p>
+    <h2><span data-l="en">Reference</span><span data-l="ru">Рекомендация</span></h2>
+    <blockquote><span data-l="en">“I've known Slava for 15 years - at the poker tables and away from them. He's sharp with numbers, reliable, and keeps his word. I'd recommend him to any team in the industry.”</span><span data-l="ru">«Я знаю Славу 15 лет - и за покерным столом, и вне его. Он силён в цифрах, надёжен и держит слово. Я бы порекомендовал его любой команде в индустрии».</span></blockquote>
+    <p class="small"><b>Rodion Longa</b> - <span data-l="en">Founder, World Poker Deals</span><span data-l="ru">основатель World Poker Deals</span> · Telegram <a href="https://t.me/iamlonga">@iamlonga</a></p>
+    <h2><span data-l="en">Outside work</span><span data-l="ru">Вне работы</span></h2>
+    <p><span data-l="en">Long expeditions: 500 km along the Gulf of Thailand by pedal kayak, 8 days down the Mekong in a fishing boat.</span><span data-l="ru">Дальние экспедиции: 500 км вдоль Сиамского залива на педальном каяке, 8 дней по Меконгу на рыбацкой лодке.</span></p>
+  </div>
+</div>
+
+</main>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  function setLang(l) {
+    root.lang = l;
+    document.title = root.getAttribute('data-title-' + l) || document.title;
+    try { localStorage.setItem('cv-lang', l); } catch (e) {}
+    try { var u = new URL(location.href); u.searchParams.set('lang', l); history.replaceState(null, '', u); } catch (e) {}
+  }
+  var q = null, saved = null;
+  try { q = new URLSearchParams(location.search).get('lang'); } catch (e) {}
+  try { saved = localStorage.getItem('cv-lang'); } catch (e) {}
+  var l = q || saved || ((navigator.language || '').toLowerCase().indexOf('ru') === 0 ? 'ru' : 'en');
+  setLang(l === 'ru' ? 'ru' : 'en');
+  var bs = document.querySelectorAll('.lang button');
+  for (var i = 0; i < bs.length; i++) bs[i].onclick = function () { setLang(this.getAttribute('data-lang')); };
+})();
+</script>
+</body>
+</html>
