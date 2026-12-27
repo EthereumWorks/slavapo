@@ -29,9 +29,11 @@ button.sel { border-color: var(--acc2); box-shadow: 0 0 0 2px var(--acc) inset; 
 #stage.bg-check { background: repeating-conic-gradient(#3a4266 0% 25%, #2b3254 0% 50%) 0 0 / 24px 24px; }
 #stage.bg-light { background: #dfe7ee; }
 #stage.bg-dark { background: #0e1621; }
-#view { width: var(--st); height: var(--st); display: block; cursor: grab; touch-action: none; }
+#view { width: var(--st); height: var(--st); display: block; cursor: grab; }
+html.phone #view { cursor: default; }
+html.phone .fitrow { display: none; }
 #view.drag { cursor: grabbing; }
-#hint0 { position: absolute; left: 0; right: 0; bottom: 14px; text-align: center; font-size: 14px; color: #fff; text-shadow: 0 1px 4px #000; pointer-events: none; }
+#hint0 { position: absolute; left: 0; right: 0; top: 12px; text-align: center; font-size: 14px; color: #fff; text-shadow: 0 1px 4px #000; pointer-events: none; }
 .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .row label { color: var(--mut); font-size: 13px; }
 input[type=range] { accent-color: var(--acc); }
@@ -55,7 +57,13 @@ dialog { background: var(--panel); color: var(--txt); border: 1px solid var(--li
 dialog::backdrop { background: rgba(5, 8, 20, .75); }
 #pick { max-width: 80vw; max-height: 66vh; display: block; margin: 8px auto; cursor: crosshair; border-radius: 8px; touch-action: none; }
 a { color: var(--acc2); }
-#noenc { background: #4a1c2a; border: 1px solid var(--bad); border-radius: 10px; padding: 10px 14px; margin: 4px 20px; }
+#noenc, #inapp { background: #4a1c2a; border: 1px solid var(--bad); border-radius: 10px; padding: 10px 14px; margin: 4px 20px; }
+#inapp { background: #4a3a12; border-color: #ffcf5a; }
+#inapp b { font-size: 16px; }
+#inapp ol { margin: 6px 0; padding-left: 20px; }
+#inapp input { font: inherit; width: 100%; margin-top: 6px; background: #0d1430; color: var(--txt); border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; }
+.resbtn { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0 4px; }
+.resbtn button { flex: 1 1 auto; }
 .res { display: flex; gap: 8px; align-items: center; padding: 4px 0; border-bottom: 1px dashed #2a3670; font-size: 13px; }
 .res span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .res button { padding: 5px 10px; }
@@ -70,7 +78,7 @@ a { color: var(--acc2); }
   main { display: flex; flex-direction: column; padding: 6px 12px 14px; }
   #strip { grid-template-columns: repeat(4, 1fr); }
   .msgrow { flex-direction: column; }
-  #noenc { margin: 4px 12px; }
+  #noenc, #inapp { margin: 4px 12px; }
   #pick { max-width: 88vw; }
   input[type=range] { min-width: 90px; }
 }
@@ -82,6 +90,19 @@ a { color: var(--acc2); }
   <span class="note">Всё считается на вашем устройстве. Фото никуда не отправляется и не сохраняется.</span>
 </header>
 <div id="noenc" hidden></div>
+<div id="inapp" hidden>
+  <b>Сначала откройте эту страницу в браузере</b>
+  <div>Похоже, страница открыта внутри приложения (например, в Telegram). В таком окне готовые стикеры обычно не сохраняются на телефон.</div>
+  <ol>
+    <li>Нажмите значок меню (три точки) или значок компаса в углу экрана.</li>
+    <li>Выберите «Открыть в браузере» - Chrome или Safari.</li>
+  </ol>
+  <div class="resbtn">
+    <button class="main" id="btnCopyLink">Скопировать ссылку на страницу</button>
+  </div>
+  <input type="text" id="linkBox" readonly hidden>
+  <div class="small" id="inappMsg"></div>
+</div>
 <main>
   <div class="col">
     <div class="row">
@@ -100,8 +121,8 @@ a { color: var(--acc2); }
         <button data-bg="light">светлый чат</button>
         <button data-bg="dark">тёмный чат</button>
       </div>
-      <div class="row" style="margin-top:8px">
-        <label>Лицо можно тянуть мышью или пальцем.</label>
+      <div class="row fitrow" style="margin-top:8px">
+        <label>Лицо можно тянуть мышью.</label>
         <label>Размер</label><input type="range" id="fitS" min="60" max="180" value="100" style="width:110px">
         <label>Поворот</label><input type="range" id="fitR" min="-40" max="40" value="0" style="width:110px">
         <button id="fitReset">Сбросить</button>
@@ -145,9 +166,14 @@ a { color: var(--acc2); }
       </div>
     </div>
     <div class="panel" id="resPanel" hidden>
-      <div class="row"><b>Готовые стикеры</b><button id="btnZip" hidden>Скачать все одним ZIP</button></div>
+      <div class="row"><b id="resTitle">Готовые стикеры</b><button id="btnZip" hidden>Скачать все одним ZIP</button></div>
+      <div class="small" id="resNote" style="margin-top:4px"></div>
+      <div class="resbtn">
+        <button class="main" id="btnShareAll" hidden>Сохранить все стикеры</button>
+        <button id="btnAll" hidden>Скачать все файлы</button>
+      </div>
       <div id="results"></div>
-      <div class="small" style="margin-top:6px">Если скачивание не начинается (так бывает во встроенном браузере Telegram) - откройте эту страницу в Chrome или Safari.</div>
+      <div class="small" id="resHelp" style="margin-top:6px"></div>
     </div>
     <div class="panel" style="flex:1; min-height:96px; display:flex; flex-direction:column">
       <div id="status" class="small">Загрузка...</div>

@@ -22,7 +22,22 @@ let holdUntil = 0;                  // пауза на кадре-обложке
 let busy = false;
 let sup = null;                     // что умеет кодировщик этого браузера
 const results = [];                 // готовые стикеры: { name, bytes, stats }
-const coarse = matchMedia('(pointer: coarse)').matches;   // телефон или планшет
+// Телефон или планшет: лицо пальцем не двигаем (касание сцены листает страницу), а готовые файлы
+// сохраняем через меню телефона «Поделиться» или обычным скачиванием - смотря что умеет браузер.
+const UA = navigator.userAgent;
+const isIOS = /iPhone|iPad|iPod/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1);
+const isAndroid = /Android/.test(UA);
+const phone = isIOS || isAndroid || matchMedia('(pointer: coarse)').matches;
+const shareOK = (() => {
+  try { return !!(navigator.share && navigator.canShare && navigator.canShare({ files: [new File([new Uint8Array(8)], 'a.webm', { type: 'video/webm' })] })); }
+  catch (e) { return false; }
+})();
+// Окно внутри приложения (Telegram и другие): скачивание там обычно не работает. У настоящего Chrome на Android
+// меню «Поделиться» есть всегда, поэтому Chrome без него - это встроенное окно.
+const inApp = /; wv\)|Telegram|FBAN|FBAV|Instagram|VKAndroidApp|vkclient/i.test(UA) || (isIOS && !/Safari\//.test(UA)) ||
+  (isAndroid && /Chrome\//.test(UA) && !navigator.share) || 'TelegramWebviewProxy' in window || 'TelegramWebview' in window;
+const sharePrimary = phone && shareOK && (isIOS || inApp);   // на iPhone одно меню сохраняет все файлы сразу
+let shareBroken = false;            // меню «Поделиться» не сработало - показываем скачивание
 
 const view = $('view'), vctx = view.getContext('2d');
 const off = document.createElement('canvas'); off.width = off.height = SIZE;
@@ -50,13 +65,17 @@ function loadImg(n) {
 async function loadSeg(seg) {
   const fr = framesOf(seg);
   if (fr.length > 120) return;                    // авторский пакет полного танца: кадры берутся по одному
-  // кэш может быть подрезан, пока кадры грузятся (быстрое переключение отрезков) - проверяем и догружаем
-  for (let pass = 0; pass < 5; pass++) {
-    const ims = await Promise.all(fr.map(loadImg));
-    await Promise.all(ims.map(im => im.decode().catch(() => {})));
+  // кэш может быть подрезан, пока кадры грузятся (быстрое переключение отрезков), а сеть может моргнуть
+  // (на телефоне - обычное дело): проверяем и догружаем недостающее, неудачные запросы повторяем с паузой
+  let err = null;
+  for (let pass = 0; pass < 6; pass++) {
+    if (pass) await new Promise(z => setTimeout(z, 400 * pass));
+    const got = await Promise.allSettled(fr.map(loadImg));
+    err = (got.find(x => x.status === 'rejected') || {}).reason || err;
+    await Promise.all(got.filter(x => x.status === 'fulfilled').map(x => x.value.decode().catch(() => {})));
     if (fr.every(n => imgs.has(n) && imgs.get(n).ok)) return;
   }
-  throw new Error('не удалось загрузить кадры отрезка ' + seg.id);
+  throw err || new Error('не удалось загрузить кадры отрезка ' + seg.id);
 }
 const pinned = new Set();                         // кадры, которые сейчас кодируются: из кэша не убирать
 function trimCache(keepSegs) {
@@ -125,8 +144,10 @@ function drawFrame(g, st, n) {
   if (fm.clip && fm.clip.length > 2) {
     g.save();
     g.beginPath();
-    fm.clip.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]));
-    g.closePath();
+    for (const poly of [fm.clip].concat(fm.clipx || [])) {     // clipx - остальные части проёма, если его делит рука
+      poly.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]));
+      g.closePath();
+    }
     g.clip();
     g.fillStyle = '#231f24';                      // глубина капюшона за лицом
     g.fill();
@@ -263,7 +284,7 @@ function setFace(face) {
   $('btnPack').disabled = $('btnOne').disabled = false;
   holdUntil = performance.now() + 1500;
   touch();
-  status('Готово. Лицо можно подвинуть прямо на ёлке (мышью или пальцем) - посадка применится ко всем стикерам.');
+  status(phone ? 'Готово. Нажмите «Сделать весь стикерпак».' : 'Готово. Лицо можно подвинуть прямо на ёлке мышью - посадка применится ко всем стикерам.');
 }
 
 // Ручной выбор лица: щелчок по найденному лицу или овал, который двигают и масштабируют колесом.
@@ -314,7 +335,8 @@ function pickFace(ph, faces) {
 
 function initFit() {
   let drag = null;
-  view.onpointerdown = e => { if (!tile) return; drag = [e.clientX, e.clientY]; view.classList.add('drag'); view.setPointerCapture(e.pointerId); holdUntil = performance.now() + 60000; touch(); };
+  // на телефоне и при любом касании пальцем лицо не двигается: касание сцены листает страницу
+  view.onpointerdown = e => { if (!tile || phone || e.pointerType === 'touch') return; drag = [e.clientX, e.clientY]; view.classList.add('drag'); view.setPointerCapture(e.pointerId); holdUntil = performance.now() + 60000; touch(); };
   view.onpointermove = e => {
     if (!drag) return;
     const st = stickers[cur], seg = segOf(st), fm = M.frame[seg.cover];
@@ -364,24 +386,65 @@ function download(name, bytes, type) {
   setTimeout(() => URL.revokeObjectURL(url), 120000);
 }
 const fileOf = r => new File([r.bytes], r.name, { type: 'video/webm' });
-function canShare(r) { try { return !!(navigator.canShare && navigator.canShare({ files: [fileOf(r)] })); } catch (e) { return false; } }
+
+async function shareFiles(list) {
+  try {
+    await navigator.share({ files: list.map(fileOf) });
+    status('Готово. Теперь добавьте стикеры в Telegram - шаги ниже.');
+  } catch (e) {
+    if (e && e.name === 'AbortError') return;             // меню закрыли сами
+    shareBroken = true; showResults();
+    status('Меню телефона не открылось (' + (e && e.name || 'ошибка') + '). Скачайте стикеры кнопками «Скачать».');
+  }
+}
+async function downloadAll() {
+  for (const r of results) { download(r.name, r.bytes, 'video/webm'); await new Promise(z => setTimeout(z, 600)); }
+  status('Файлы отправлены на скачивание - ищите их в папке «Загрузки».');
+}
 
 function showResults() {
   const box = $('results');
   box.innerHTML = '';
+  const many = results.length > 1;
+  const share = shareOK && !shareBroken;
+  const dl = !phone || !share || !sharePrimary;            // там, где всё сохраняет меню телефона, «Скачать» не показываем
   results.forEach(r => {
     const row = document.createElement('div'); row.className = 'res';
     const nm = document.createElement('span'); nm.textContent = r.name + ' - ' + (r.bytes.length / 1024).toFixed(0) + ' КБ';
-    const b1 = document.createElement('button'); b1.textContent = 'Скачать'; b1.onclick = () => download(r.name, r.bytes, 'video/webm');
-    row.append(nm, b1);
-    if (canShare(r)) {
-      const b2 = document.createElement('button'); b2.textContent = 'Отправить'; b2.title = 'Открыть меню «Поделиться» и выбрать Telegram';
-      b2.onclick = () => navigator.share({ files: [fileOf(r)] }).catch(() => {});
+    row.append(nm);
+    if (share) {
+      const b2 = document.createElement('button'); b2.textContent = sharePrimary ? 'Сохранить' : 'Отправить'; b2.dataset.act = 'share';
+      b2.title = 'Открыть меню «Поделиться»: сохранить в файлы или отправить в Telegram';
+      b2.onclick = () => shareFiles([r]);
       row.append(b2);
+    }
+    if (dl) {
+      const b1 = document.createElement('button'); b1.textContent = 'Скачать'; b1.dataset.act = 'dl';
+      b1.onclick = () => download(r.name, r.bytes, 'video/webm');
+      row.append(b1);
     }
     box.append(row);
   });
-  $('btnZip').hidden = results.length < 2;
+  $('btnZip').hidden = phone || !many;                     // на телефоне архив только мешает: его ещё надо распаковать
+  const sa = $('btnShareAll'), da = $('btnAll');
+  sa.hidden = !(phone && share && many);
+  da.hidden = !(phone && dl && many);
+  sa.textContent = sharePrimary ? 'Сохранить все стикеры' : 'Отправить все стикеры';
+  sa.classList.toggle('main', sharePrimary);
+  da.classList.toggle('main', !(share && sharePrimary));
+  sa.parentNode.prepend(share && sharePrimary ? sa : da);      // главная кнопка - первой
+  let note = 'Файлы сохраняются в папку «Загрузки».', help = '';
+  if (phone && share && sharePrimary) {
+    note = 'Нажмите «Сохранить' + (many ? ' все стикеры' : '') + '» - откроется меню телефона. Выберите в нём «Сохранить в Файлы»: оттуда стикеры прикрепляются боту как файлы.';
+    help = 'Если меню не открывается - откройте эту страницу в Safari или Chrome и соберите стикеры там.';
+  } else if (phone) {
+    note = 'Нажмите «Скачать' + (many ? ' все файлы' : '') + '» - стикеры попадут в папку «Загрузки» телефона.' +
+      (many ? ' Если браузер спросит, можно ли скачать несколько файлов, - разрешите.' : '');
+    help = inApp ? 'Страница открыта внутри приложения, здесь файлы могут не скачаться. Тогда откройте её в Chrome или Safari - подсказка вверху страницы.'
+      : 'Если скачивание не начинается - откройте эту страницу в Chrome или Safari.';
+  }
+  $('resNote').textContent = note;
+  $('resHelp').textContent = help;
   $('resPanel').hidden = !results.length;
 }
 function zipAll() {
@@ -426,13 +489,14 @@ async function saveOne() {
     const r = await exportSticker(stickers[cur], safe(fileName(stickers[cur], cur)), f => setBusy(true, f));
     if (r.ok) {
       results.length = 0; results.push(r); showResults();
-      if (!coarse) download(r.name, r.bytes, 'video/webm');
-      msg = coarse ? 'Стикер готов - он в списке «Готовые стикеры» ниже.' : 'Стикер скачан: ' + r.name;
+      if (!phone) download(r.name, r.bytes, 'video/webm');
+      msg = phone ? 'Стикер готов. Осталось сохранить его - кнопка в блоке «Готовые стикеры».' : 'Стикер скачан: ' + r.name;
     } else msg = 'Файл не прошёл проверку.';
   } catch (e) { msg = 'Ошибка: ' + e.message; log('✘ ' + e.message, 'bad'); }
   setBusy(false);
   await select(cur);
   status(msg);
+  toResults();
 }
 
 async function savePack() {
@@ -451,12 +515,31 @@ async function savePack() {
     }
     results.length = 0; results.push(...got); showResults();
     const sec = ((performance.now() - t0) / 1000).toFixed(0);
-    if (got.length && !coarse) zipAll();
-    msg = 'Набор готов: ' + got.length + ' из ' + total + ' за ' + sec + ' с. ' + (coarse ? 'Файлы - в списке «Готовые стикеры» ниже.' : 'Архив скачан, отдельные файлы - в списке ниже.');
+    if (got.length && !phone) zipAll();
+    msg = 'Набор готов: ' + got.length + ' из ' + total + ' за ' + sec + ' с. ' + (phone ? 'Осталось сохранить стикеры - кнопка в блоке «Готовые стикеры».' : 'Архив скачан, отдельные файлы - в списке ниже.');
   } catch (e) { msg = 'Ошибка: ' + e.message; log('✘ ' + e.message, 'bad'); }
   setBusy(false);
   await select(cur);
   status(msg);
+  toResults();
+}
+// на телефоне список готовых стикеров ниже экрана - подводим к нему сами
+function toResults() { if (phone && results.length) $('resPanel').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+
+// Подсказка для окна внутри приложения: как открыть страницу в настоящем браузере.
+function initInApp() {
+  if (!(phone && inApp && !shareOK)) return;
+  const here = location.origin + location.pathname;
+  $('inapp').hidden = false;
+  $('btnCopyLink').onclick = async () => {
+    const box = $('linkBox');
+    box.hidden = false; box.value = here;
+    let ok = false;
+    try { await navigator.clipboard.writeText(here); ok = true; } catch (e) {}
+    if (!ok) { box.focus(); box.select(); box.setSelectionRange(0, here.length); try { ok = document.execCommand('copy'); } catch (e) {} }
+    $('inappMsg').textContent = ok ? 'Ссылка скопирована. Откройте Chrome или Safari и вставьте её в адресную строку.'
+      : 'Скопируйте ссылку из поля выше и вставьте её в адресную строку Chrome или Safari.';
+  };
 }
 
 // ---------- запуск ----------
@@ -481,6 +564,14 @@ async function main() {
   $('btnOne').onclick = saveOne;
   $('btnPack').onclick = savePack;
   $('btnZip').onclick = zipAll;
+  $('btnShareAll').onclick = () => shareFiles(results);
+  $('btnAll').onclick = downloadAll;
+  if (phone) {
+    document.documentElement.classList.add('phone');
+    $('btnPack').textContent = 'Сделать весь стикерпак';
+    $('btnOne').textContent = 'Сделать этот стикер';
+  }
+  initInApp();
   $('howto').innerHTML = '';
   HOWTO.forEach(t => { const li = document.createElement('li'); li.textContent = t; $('howto').append(li); });
   sup = await ENC.support();
@@ -504,7 +595,7 @@ async function main() {
       r.stats.allMs = Math.round(performance.now() - t); if (performance.memory) r.stats.jsHeapMB = +(performance.memory.usedJSHeapSize / 1048576).toFixed(1);
       return { stats: r.stats, b64: b64(r.bytes) }; },
     results: () => results.map(r => ({ name: r.name, ok: r.ok, stats: r.stats, b64: b64(r.bytes) })) };
-  window.__app = { M, stickers, fit, select, onFile, drawFrame, off, octx, exportSticker, savePack, saveOne, loadSeg, segById, zipBytes: () => null,
+  window.__app = { M, stickers, fit, select, onFile, drawFrame, off, octx, exportSticker, savePack, saveOne, loadSeg, segById, zipBytes: () => null, env: { phone, inApp, shareOK, sharePrimary, isIOS, isAndroid },
     setTile: t => { tile = t; touch(); },
     detectURL: async u => { const im = new Image(); im.src = u; await im.decode(); const c = document.createElement('canvas'); c.width = im.width; c.height = im.height;
       c.getContext('2d').drawImage(im, 0, 0); const f = await FACE.detect(c); return f.map(x => ({ r: x.r, O: x.O, unit: x.unit, box: x.box })); },
