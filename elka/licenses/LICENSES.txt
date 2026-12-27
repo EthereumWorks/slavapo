@@ -1,0 +1,12 @@
+﻿Сторонние компоненты страницы
+
+MediaPipe Tasks Vision 1.5.0 (lib/vision_bundle.mjs, lib/wasm) - Google, лицензия Apache 2.0.
+  https://github.com/google-ai-edge/mediapipe
+Модель face_landmarker.task - Google, лицензия Apache 2.0.
+  https://ai.google.dev/edge/mediapipe/solutions/vision/face_landmarker
+  Текст лицензии: Apache-2.0.txt
+
+Шрифт Russo One - Jovanny Lemonad, SIL Open Font License 1.1. Текст лицензии: OFL-RussoOne.txt
+
+Видео кодирует сам браузер (встроенный кодек VP9). Графика костюма нарисована программой по контурам и движению
+из открытой видеозаписи выступления в Химках. Кадры самой видеозаписи в страницу не входят.

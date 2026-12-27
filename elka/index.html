@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Стань ёлкой из Химок</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Селфи превращается в танцующую ёлку из Химок: набор видеостикеров для Telegram прямо в браузере. Фото не покидает устройство.">
+<!-- страница не может обратиться никуда, кроме своего же адреса: фото не уходит в сеть -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'wasm-unsafe-eval' 'unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; form-action 'none'; base-uri 'none'">
+<link rel="icon" href="data:,">
+<style>
+@font-face { font-family: "Russo One"; src: url("lib/fonts/RussoOne.ttf") format("truetype"); font-display: block; }
+:root { --st: clamp(300px, calc(100vh - 262px), 512px); --bg: #0f1730; --panel: #18224a; --panel2: #202c5e; --line: #33418a; --txt: #eef2ff; --mut: #a9b3de; --acc: #6f8cff; --acc2: #9fb4ff; --ok: #5fd39a; --bad: #ff7b7b; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: auto; background: var(--bg); color: var(--txt); font: 15px/1.4 "Segoe UI", Arial, sans-serif; }
+body { display: flex; flex-direction: column; }
+header { padding: 10px 20px 6px; display: flex; align-items: baseline; gap: 16px; }
+header h1 { font: 26px "Russo One", "Segoe UI", sans-serif; margin: 0; letter-spacing: .5px; }
+header .note { color: var(--mut); font-size: 13px; }
+main { flex: 1; display: grid; grid-template-columns: calc(var(--st) + 36px) 1fr; gap: 16px; padding: 6px 20px 14px; min-height: 0; }
+.col { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+button { font: inherit; color: var(--txt); background: var(--panel2); border: 1px solid var(--line); border-radius: 9px; padding: 8px 14px; cursor: pointer; }
+button:hover:not(:disabled) { border-color: var(--acc2); }
+button:disabled { opacity: .45; cursor: default; }
+button.main { background: var(--acc); border-color: var(--acc); color: #081030; font-weight: 700; font-size: 17px; padding: 11px 18px; }
+button.sel { border-color: var(--acc2); box-shadow: 0 0 0 2px var(--acc) inset; }
+#stage { position: relative; width: calc(var(--st) + 10px); height: calc(var(--st) + 10px); border-radius: 12px; padding: 5px; }
+#stage.bg-check { background: repeating-conic-gradient(#3a4266 0% 25%, #2b3254 0% 50%) 0 0 / 24px 24px; }
+#stage.bg-light { background: #dfe7ee; }
+#stage.bg-dark { background: #0e1621; }
+#view { width: var(--st); height: var(--st); display: block; cursor: grab; touch-action: none; }
+#view.drag { cursor: grabbing; }
+#hint0 { position: absolute; left: 0; right: 0; bottom: 14px; text-align: center; font-size: 14px; color: #fff; text-shadow: 0 1px 4px #000; pointer-events: none; }
+.row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.row label { color: var(--mut); font-size: 13px; }
+input[type=range] { accent-color: var(--acc); }
+input[type=text] { font: inherit; flex: 1; min-width: 180px; background: #0d1430; color: var(--txt); border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; }
+#strip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.tile { min-width: 0; background: var(--panel2); border: 1px solid var(--line); border-radius: 9px; padding: 3px; cursor: pointer; text-align: center; }
+.tile.sel { border-color: var(--acc2); box-shadow: 0 0 0 2px var(--acc) inset; }
+.tile canvas { width: 100%; aspect-ratio: 1; display: block; border-radius: 6px; background: repeating-conic-gradient(#3a4266 0% 25%, #2b3254 0% 50%) 0 0 / 12px 12px; }
+.tile div { font-size: 11px; color: var(--mut); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.small { font-size: 13px; color: var(--mut); }
+#msg { display: flex; gap: 10px; }
+#msg .bub { border-radius: 10px; padding: 8px; flex: 0 0 auto; }
+#msg .bub canvas { width: 136px; height: 136px; display: block; }
+#msg .l { background: #dfe7ee; } #msg .d { background: #0e1621; }
+#log { font-size: 13px; overflow: auto; flex: 1; min-height: 22px; }
+#log div { padding: 2px 0; border-bottom: 1px dashed #2a3670; }
+#log .ok { color: var(--ok); } #log .bad { color: var(--bad); }
+#bar { height: 6px; background: #0d1430; border-radius: 4px; overflow: hidden; margin-top: 6px; display: none; }
+#bar i { display: block; height: 100%; width: 0; background: var(--acc); transition: width .2s; }
+dialog { background: var(--panel); color: var(--txt); border: 1px solid var(--line); border-radius: 14px; padding: 16px; max-width: 92vw; }
+dialog::backdrop { background: rgba(5, 8, 20, .75); }
+#pick { max-width: 80vw; max-height: 66vh; display: block; margin: 8px auto; cursor: crosshair; border-radius: 8px; touch-action: none; }
+a { color: var(--acc2); }
+#noenc { background: #4a1c2a; border: 1px solid var(--bad); border-radius: 10px; padding: 10px 14px; margin: 4px 20px; }
+.res { display: flex; gap: 8px; align-items: center; padding: 4px 0; border-bottom: 1px dashed #2a3670; font-size: 13px; }
+.res span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.res button { padding: 5px 10px; }
+#howto { margin: 6px 0 0; padding-left: 20px; font-size: 13px; color: var(--mut); }
+#howto li { margin: 2px 0; }
+[hidden] { display: none !important; }
+@media (max-width: 860px) {
+  :root { --st: min(calc(100vw - 34px), 512px); }
+  html, body { height: auto; }
+  header { flex-direction: column; gap: 2px; padding: 10px 12px 4px; }
+  header h1 { font-size: 22px; }
+  main { display: flex; flex-direction: column; padding: 6px 12px 14px; }
+  #strip { grid-template-columns: repeat(4, 1fr); }
+  .msgrow { flex-direction: column; }
+  #noenc { margin: 4px 12px; }
+  #pick { max-width: 88vw; }
+  input[type=range] { min-width: 90px; }
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Стань ёлкой из Химок</h1>
+  <span class="note">Всё считается на вашем устройстве. Фото никуда не отправляется и не сохраняется.</span>
+</header>
+<div id="noenc" hidden></div>
+<main>
+  <div class="col">
+    <div class="row">
+      <button class="main" id="btnSelfie">Выбрать селфи</button>
+      <input type="file" id="file" accept="image/jpeg,image/png" hidden>
+      <span class="small" id="selfieInfo">JPG или PNG, лицо анфас</span>
+    </div>
+    <div id="stage" class="bg-check">
+      <canvas id="view" width="512" height="512"></canvas>
+      <div id="hint0">Выберите селфи - лицо встанет в проём костюма</div>
+    </div>
+    <div class="panel">
+      <div class="row">
+        <label>Фон:</label>
+        <button data-bg="check" class="sel">прозрачный</button>
+        <button data-bg="light">светлый чат</button>
+        <button data-bg="dark">тёмный чат</button>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <label>Лицо можно тянуть мышью или пальцем.</label>
+        <label>Размер</label><input type="range" id="fitS" min="60" max="180" value="100" style="width:110px">
+        <label>Поворот</label><input type="range" id="fitR" min="-40" max="40" value="0" style="width:110px">
+        <button id="fitReset">Сбросить</button>
+      </div>
+    </div>
+  </div>
+  <div class="col">
+    <div class="panel">
+      <div class="row" style="margin-bottom:8px">
+        <button id="btnKhimki">Как в Химках</button>
+        <span class="small">главный отрезок танца без подписи; ниже - набор из семи стикеров</span>
+      </div>
+      <div id="strip"></div>
+    </div>
+    <div class="panel">
+      <div class="row">
+        <label>Подпись</label>
+        <input type="text" id="cap" maxlength="60" placeholder="без подписи">
+        <label><input type="checkbox" id="capOn"> показывать</label>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <label>Степень отрыва</label>
+        <span class="small">спокойнее</span>
+        <input type="range" id="segSel" min="0" max="0" value="0" step="1" style="flex:1">
+        <span class="small">энергичнее</span>
+      </div>
+      <div class="small" id="segInfo" style="margin-top:4px"></div>
+    </div>
+    <div class="panel msgrow" style="display:flex; gap:14px; align-items:flex-start">
+      <div id="msg">
+        <div class="bub l"><canvas id="mL" width="150" height="150"></canvas></div>
+        <div class="bub d"><canvas id="mD" width="150" height="150"></canvas></div>
+      </div>
+      <div style="flex:1">
+        <div class="small">Так стикер выглядит в сообщении - на светлом и тёмном фоне.</div>
+        <div class="row" style="margin-top:10px">
+          <button class="main" id="btnPack" disabled>Скачать весь стикерпак</button>
+          <button id="btnOne" disabled>Скачать этот стикер</button>
+        </div>
+        <div id="bar"><i></i></div>
+      </div>
+    </div>
+    <div class="panel" id="resPanel" hidden>
+      <div class="row"><b>Готовые стикеры</b><button id="btnZip" hidden>Скачать все одним ZIP</button></div>
+      <div id="results"></div>
+      <div class="small" style="margin-top:6px">Если скачивание не начинается (так бывает во встроенном браузере Telegram) - откройте эту страницу в Chrome или Safari.</div>
+    </div>
+    <div class="panel" style="flex:1; min-height:96px; display:flex; flex-direction:column">
+      <div id="status" class="small">Загрузка...</div>
+      <div id="log"></div>
+      <div class="small" style="margin-top:8px"><b>Как добавить стикеры в Telegram</b> (страница сама ничего не загружает и не публикует):</div>
+      <ol id="howto"></ol>
+    </div>
+  </div>
+</main>
+
+<dialog id="dlg">
+  <div id="dlgTitle" style="font-weight:700"></div>
+  <div class="small" id="dlgText"></div>
+  <canvas id="pick"></canvas>
+  <div class="row" style="justify-content:flex-end">
+    <button id="dlgCancel">Отмена</button>
+    <button class="main" id="dlgOk">Готово</button>
+  </div>
+</dialog>
+<script type="module" src="app.js"></script>
+</body>
+</html>
