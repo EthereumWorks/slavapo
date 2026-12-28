@@ -80,32 +80,101 @@ export function alphaI420(rgba, w, h) {
   return out;
 }
 
-// planes: кадры I420. opt: { bitrate, first } - first: битрейт для первого кадра (потом кодировщик перенастраивается без нового ключевого кадра)
+// Кодировщики телефонов (замечено в Safari на iPhone, 2026-12-28) иногда отдают на кадр меньше, чем получили.
+// Что с этим делается, по порядку:
+//   1) flush() там может завершиться раньше, чем придёт последний кадр, - опоздавшие кадры недолго ждём;
+//   2) если пропал первый (ключевой) кадр - поток кодируется заново без перенастройки после первого кадра;
+//   3) пропущенный кадр из середины заменяется кадром VP9 «показать готовый кадр ещё раз» (1 байт): предыдущий кадр
+//      стоит на экране два такта (1/30 с), число кадров и длительность стикера не меняются.
+let lateWait = 300;          // мс; если ожидание ни разу не помогло, дальше ждём совсем коротко
+let noBoost = false;         // перенастройка после первого кадра на этом устройстве теряет кадр - больше её не делаем
+async function settle(out, n) {
+  if (out.length >= n) return;
+  const t = performance.now();
+  while (out.length < n && performance.now() - t < lateWait) await new Promise(r => setTimeout(r, 15));
+  if (out.length < n) lateWait = 45;
+}
+
+// Какие буферы декодера обновил кадр VP9 (профиль 0): маска из 8 бит; -1 - разобрать не удалось или кадр не показывается.
+function refreshMask(d) {
+  let p = 0;
+  const bit = () => (d[p >> 3] >> (7 - (p++ & 7))) & 1;
+  const bits = n => { let v = 0; while (n--) v = v * 2 + bit(); return v; };
+  if (d.length < 4 || bits(2) !== 2) return -1;      // метка кадра
+  if (bits(2) !== 0) return -1;                      // профиль 0
+  if (bit()) return -1;                              // сам «показать готовый кадр»
+  const inter = bit(), show = bit(), resil = bit();
+  if (!show) return -1;
+  if (!inter) return 255;                            // ключевой кадр обновляет все буферы
+  if (!resil) bits(2);
+  return bits(8);
+}
+function repeatFrame(prev) {
+  let slot = prev.slot;
+  if (slot === undefined) {
+    const m = refreshMask(prev.data);
+    slot = m > 0 ? Math.log2(m & -m) : -1;
+  }
+  return slot < 0 ? null : new Uint8Array([0x88 | slot]);   // 10 00 1 sss: метка, профиль 0, show_existing_frame, номер буфера
+}
+
+// planes: кадры I420. opt: { bitrate, first, tag } - first: битрейт для первого кадра (потом кодировщик перенастраивается без нового ключевого кадра).
+// Возвращает кадры по порядку; у кадра-повтора rep = true, from - номер кадра, который он показывает. sim - только для авторских проверок.
 async function encodeStream(planes, w, h, fps, opt) {
-  const out = [];
-  let err = null;
+  const out = [], N = planes.length, sim = opt.sim || {};
+  const tsOf = i => Math.round(i * 1e6 / fps);
+  let err = null, fed = 0;
   const enc = new VideoEncoder({
     output: c => { const b = new Uint8Array(c.byteLength); c.copyTo(b); out.push({ data: b, key: c.type === 'key', ts: c.timestamp }); },
     error: e => { err = e; } });
   const cfg = { codec: CODEC, width: w, height: h, framerate: fps, latencyMode: 'quality', bitrateMode: 'variable', bitrate: Math.round(opt.first || opt.bitrate) };
   enc.configure(cfg);
-  for (let i = 0; i < planes.length; i++) {
-    if (i === 1 && opt.first) { await enc.flush(); enc.configure({ ...cfg, bitrate: Math.round(opt.bitrate) }); }
+  for (let i = 0; i < N; i++) {
+    if (i === 1 && opt.first) {
+      await enc.flush(); await settle(out, 1);
+      if (sim.loseFirst) out.length = 0;
+      enc.configure({ ...cfg, bitrate: Math.round(opt.bitrate) });
+    }
+    if (sim.drop && sim.drop.includes(i)) continue;
     const vf = new VideoFrame(planes[i], { format: 'I420', codedWidth: w, codedHeight: h,
-      timestamp: Math.round(i * 1e6 / fps), duration: Math.round(1e6 / fps),
+      timestamp: tsOf(i), duration: Math.round(1e6 / fps),
       colorSpace: { matrix: 'smpte170m', primaries: 'smpte170m', transfer: 'smpte170m', fullRange: false } });
     enc.encode(vf, { keyFrame: i === 0 });
     vf.close();
+    fed++;
     if (enc.encodeQueueSize > 6) await new Promise(r => setTimeout(r, 0));
     if (err) break;
   }
-  if (!err) await enc.flush();
+  if (!err) { await enc.flush(); await settle(out, fed - (sim.loseFirst && opt.first ? 1 : 0)); }
   enc.close();
   if (err) throw err;
   out.sort((a, b) => a.ts - b.ts);
-  if (out.length !== planes.length) throw new Error('кодировщик вернул ' + out.length + ' кадров вместо ' + planes.length);
-  if (!out[0].key) throw new Error('первый кадр не ключевой');
-  return out;
+  const what = (opt.tag === 'alpha' ? 'прозрачность' : 'цвет') + (opt.first ? '' : ', без перенастройки');
+  const fail = (msg, lostFirst) => { const e = new Error(msg + ' (' + what + ')'); e.lostFirst = !!lostFirst; return e; };
+  if (out.length > N) throw fail('кодировщик вернул ' + out.length + ' кадров вместо ' + N);
+  let res = out;
+  if (out.length < N) {
+    // какие кадры пропали - по отметкам времени, которые кодировщик возвращает вместе с кадром
+    res = new Array(N);
+    for (const c of out) {
+      const k = Math.round(c.ts * fps / 1e6);
+      if (k < 0 || k >= N || res[k] || Math.abs(c.ts - tsOf(k)) > 2000) throw fail('кодировщик вернул ' + out.length + ' кадров вместо ' + N + ', отметки времени не совпали');
+      res[k] = c;
+    }
+    const lost = [];
+    for (let k = 0; k < N; k++) if (!res[k]) lost.push(k);
+    const msg = 'кодировщик вернул ' + out.length + ' кадров вместо ' + N + ', нет кадра ' + lost.map(k => k + 1).join(', ');
+    if (lost[0] === 0 || !res[0].key) throw fail(msg, true);
+    if (lost.length > N / 4) throw fail(msg);
+    for (const k of lost) {
+      const prev = res[k - 1], data = repeatFrame(prev);
+      if (!data) throw fail(msg + ' - повторить соседний не удалось');
+      res[k] = { data, key: false, ts: tsOf(k), rep: true, slot: data[0] & 7, from: prev.from === undefined ? k - 1 : prev.from };
+    }
+    res.lost = lost;
+  }
+  if (!res[0].key) throw fail('первый кадр не ключевой', true);
+  return res;
 }
 const total = s => s.reduce((a, c) => a + c.data.length, 0);
 
@@ -175,13 +244,20 @@ export function mux(color, alpha, w, h, fps) {
 // ---------- стикер целиком ----------
 
 // Подгонка потока под размер: битрейт двигается пропорционально, пока поток не ляжет чуть ниже бюджета.
-async function fitStream(planes, w, h, fps, budget, firstOf, maxTries, tries, tag) {
+async function fitStream(planes, w, h, fps, budget, firstOf, maxTries, tries, tag, sim) {
   const dur = planes.length / fps;
   let bps = Math.max(20000, budget * 8 / dur), best = null, smallest = null;
   for (let a = 0; a < maxTries; a++) {
-    const s = await encodeStream(planes, w, h, fps, { bitrate: bps, first: firstOf(bps) });
+    let s;
+    try { s = await encodeStream(planes, w, h, fps, { bitrate: bps, first: noBoost ? 0 : firstOf(bps), tag, sim }); }
+    catch (e) {
+      if (!e.lostFirst || noBoost || !firstOf(bps)) throw e;
+      noBoost = true; a--;                                  // первый кадр пропал при перенастройке - тот же проход без неё
+      tries.push({ stream: tag, kbps: Math.round(bps / 1000), bytes: 0, note: e.message });
+      continue;
+    }
     const sz = total(s);
-    tries.push({ stream: tag, kbps: Math.round(bps / 1000), bytes: sz });
+    tries.push({ stream: tag, kbps: Math.round(bps / 1000), bytes: sz, lost: s.lost ? s.lost.length : 0 });
     if (!smallest || sz < total(smallest)) smallest = s;
     if (sz <= budget && (!best || sz > total(best))) best = s;
     if (sz <= budget && sz >= budget * 0.94) break;
@@ -203,7 +279,8 @@ async function decodeCheck(stream, w, h, srcAlpha) {
     if (!srcAlpha || !/^(I420|I420A|NV12|I422|I444)$/.test(f.format || '')) { f.close(); return; }   // первая плоскость - яркость
     const buf = new Uint8Array(f.allocationSize());
     jobs.push(f.copyTo(buf).then(lay => {
-      const st = lay[0].stride, off = lay[0].offset, src = srcAlpha[k];
+      const c = stream[k], st = lay[0].stride, off = lay[0].offset, src = srcAlpha[c && c.from !== undefined ? c.from : k];
+      if (!src) return;
       let out = 0, leak = 0, inn = 0, hole = 0;
       for (let y = 2; y < h - 2; y++) for (let x = 2; x < w - 2; x++) {
         const i = y * w + x, s = src[i], v = buf[off + y * st + x];
@@ -239,11 +316,11 @@ export async function encodeSticker(N, getFrame, w, h, fps, target, opt = {}, on
   // альфа-канал: доля файла; ниже нижнего предела кодировщика он не сожмётся - тогда берётся самый малый
   const alphaFirst = opt.alphaFirst === undefined ? 1500000 : opt.alphaFirst;
   const colorFirstK = opt.colorFirstK === undefined ? 1 : opt.colorFirstK;      // цвету повышенный первый кадр не помогает (замер 2026-12-27)
-  const ra = await fitStream(alphaP, w, h, fps, target * (opt.alphaShare || 0.22), bps => alphaFirst ? Math.max(alphaFirst, bps) : 0, 4, tries, 'alpha');
+  const ra = await fitStream(alphaP, w, h, fps, target * (opt.alphaShare || 0.22), bps => alphaFirst ? Math.max(alphaFirst, bps) : 0, 4, tries, 'alpha', opt.simAlpha);
   const alpha = ra.best || ra.smallest;
   onProgress(0.6);
   const budget = target - total(alpha) - overhead;
-  const rc = await fitStream(colorP, w, h, fps, budget, bps => colorFirstK > 1 ? bps * colorFirstK : 0, 8, tries, 'color');
+  const rc = await fitStream(colorP, w, h, fps, budget, bps => colorFirstK > 1 ? bps * colorFirstK : 0, 8, tries, 'color', opt.simColor);
   if (!rc.best) throw new Error('не удалось уложиться в ' + target + ' байт');
   const color = rc.best;
   onProgress(0.9);
@@ -254,6 +331,7 @@ export async function encodeSticker(N, getFrame, w, h, fps, target, opt = {}, on
   onProgress(1);
   const stats = { ok, bytes: bytes.length, frames: N, fps, duration: N / fps, width: w, height: h, colorBytes: total(color), alphaBytes: total(alpha),
     decodedColor: dc.frames, decodedAlpha: da.frames, alphaLeak: da.leakMax, alphaHoles: da.holeMax, tries, passes: tries.length,
+    lostColor: (color.lost || []).map(k => k + 1), lostAlpha: (alpha.lost || []).map(k => k + 1), noBoost,
     prepMs: Math.round(tPrep), totalMs: Math.round(performance.now() - t0) };
   return { bytes, stats, ok };
 }

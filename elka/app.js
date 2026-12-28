@@ -455,6 +455,14 @@ function zipAll() {
   download('Ёлка из Химок - стикеры.zip', zipStore(files), 'application/zip');
 }
 
+// Если кодировщик телефона пропустил кадр, он заменён повтором соседнего - пишем об этом, чтобы было видно на снимке экрана.
+function fixNote(s) {
+  const a = [];
+  if (s.lostColor && s.lostColor.length) a.push('цвет ' + s.lostColor.join(', '));
+  if (s.lostAlpha && s.lostAlpha.length) a.push('прозрачность ' + s.lostAlpha.join(', '));
+  return (a.length ? '; кодировщик пропустил кадр (' + a.join('; ') + ') - вместо него повторён соседний' : '') + (s.noBoost ? '; первый кадр без перенастройки' : '');
+}
+
 async function exportSticker(st, name, onProgress) {
   const seg = segOf(st);
   const fr = framesOf(seg);
@@ -472,7 +480,7 @@ async function exportSticker(st, name, onProgress) {
   const s = r.stats;
   const kb = (s.bytes / 1024).toFixed(1).replace('.', ',') + ' КБ';
   if (r.ok) log('✔ ' + name + '.webm - ' + kb + ', ' + s.frames + ' кадров, ' + s.duration.toFixed(2).replace('.', ',') + ' с, VP9 ' + s.width + '×' + s.height +
-    ', прозрачность проверена декодированием (' + (s.totalMs / 1000).toFixed(1).replace('.', ',') + ' с)', 'ok');
+    ', прозрачность проверена декодированием (' + (s.totalMs / 1000).toFixed(1).replace('.', ',') + ' с)' + fixNote(s), 'ok');
   else log('✘ ' + name + ' - файл не прошёл проверку (' + kb + ')', 'bad');
   return { name: name + '.webm', bytes: r.bytes, stats: s, ok: r.ok };
 }
